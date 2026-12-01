@@ -85,3 +85,6 @@ main{padding-top:34px;padding-bottom:48px;min-height:0}.introduction{padding-top
 
 .workflow>.finish{grid-column:1/-1;border-top:1px solid var(--line);padding:16px 24px;gap:16px;grid-template-columns:150px 1fr;background:var(--field)}
 .page-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}.page-actions a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;color:var(--ink)}.page-actions .go-back{min-height:48px;padding:12px 20px;border:1px solid #373a40;border-radius:10px;background:#202226}.page-actions .go-back:hover{background:#2a2d32}.page-actions .github-link{min-height:44px;padding:8px 0}.page-actions .github-link:hover{color:var(--accent)}main{padding-bottom:28px}@media(max-width:600px){.workflow>.finish{grid-template-columns:1fr;gap:6px;padding:16px 20px}}
+
+/* Subtle product accent on the two primary USB actions. */
+.stage-action button{background:#38291e;border-color:#805335;color:#f3c59d}.stage-action button:hover:not(:disabled){background:#493223;border-color:#b57545;color:#ffe0bd}.stage-action button:active:not(:disabled){background:#553923}
