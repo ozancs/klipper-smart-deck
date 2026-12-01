@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Klipper SmartDeck Â· USB setup</title>
-<link rel="stylesheet" href="style.css?v=setup-4">
-<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script><link rel="stylesheet" href="navigation.css?v=1"></head>
+<title>Klipper SmartDeck · USB setup</title>
+<link rel="stylesheet" href="style.css?v=setup-5">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script><link rel="stylesheet" href="navigation.css?v=2"></head>
 <body><header class="bar"><a class="brand" href="/">oznlab</a><nav class="prods" aria-label="oznlab products"><a aria-label="PA Sensei" class="other pill" href="/pa-sensei/"><img src="../assets/pa-sensei-logo.svg" alt="" width="28" height="28"><span class="lbl">PA Sensei</span></a><a aria-label="Voyager UI" class="other pill" href="/voyager/"><img src="../assets/voyager-logo.svg" alt="" width="28" height="28"><span class="lbl">Voyager UI</span></a><a aria-label="Klipper SmartDeck" class="cur pill" href="/klipper-smartdeck/" aria-current="page"><img src="../assets/logo.svg" alt="" width="28" height="28"><span class="lbl">Klipper SmartDeck</span></a><a aria-label="Phoenix" class="other pill" href="/phoenix/"><img src="../assets/phoenix-logo.svg" alt="" width="28" height="28"><span class="lbl">Phoenix</span></a><a aria-label="Lightspeed" class="other pill" href="/lightspeed/"><img src="../assets/lightspeed-logo.svg" alt="" width="28" height="28"><span class="lbl">Lightspeed</span></a></nav></header><main>
-<header><h1><a href="../" style="color:inherit;text-decoration:none">Klipper SmartDeck</a></h1><a href="https://github.com/ozancs/Klipper-Smart-Deck">Documentation</a></header>
 <div class="introduction"><h2>Set up your display</h2><p>Install the firmware, then save your Wi-Fi and printer settings.</p></div>
 <div class="workflow">
 <section class="stage" aria-labelledby="flash-heading">
@@ -21,11 +20,20 @@
 <div class="grid"><label>Wi-Fi network<input name="ssid" required maxlength="32" autocomplete="off" placeholder="Network name"></label><div class="password-field"><label for="wifi-password">Wi-Fi password</label><div class="password-control"><input id="wifi-password" name="password" type="password" maxlength="64" autocomplete="off" placeholder="Network password"><button id="toggle-password" class="password-toggle" type="button" aria-label="Show Wi-Fi password" aria-controls="wifi-password" title="Show password"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="password-eye-slash" d="m3 3 18 18" hidden/></svg></button></div></div></div>
 <div class="host-row"><label>Moonraker hostname or IP<input name="host" required placeholder="printer.local" autocomplete="off"></label><label>Port<input name="port" type="number" value="7125" min="1" max="65535" required></label></div>
 <details><summary>Advanced settings</summary><div class="grid details-body"><label>API key (if required)<input name="apiKey" type="password" autocomplete="off"></label><label>UTC offset (minutes)<input id="utc-offset" name="utcOffsetMinutes" type="number" min="-720" max="840" step="1" value="0" required></label></div><p class="hint">Time zone is filled from your browser. Save again after a daylight-saving change.</p></details>
-<details><summary>Import printer.cfg Â· optional</summary><p class="hint">Drop printer.cfg and included .cfg files to choose component mappings. Wi-Fi and Moonraker address must be entered above. Files are read locally.</p>
+<details><summary>Import printer.cfg · optional</summary><p class="hint">Drop printer.cfg and included .cfg files to choose component mappings. Wi-Fi and Moonraker address must be entered above. Files are read locally.</p>
 <label class="drop" id="drop">Drop .cfg files here or choose files<input id="configs" type="file" accept=".cfg,.conf" multiple></label><p id="import-status" role="status" class="hint"></p>
 <div class="mappings"><label>Chamber heater<select name="chamber" id="chamber"><option value="">Automatic discovery</option></select></label><label>Auxiliary fan<select name="aux" id="aux"><option value="">Automatic discovery</option></select></label><label>Case light<select name="light" id="light"><option value="">Automatic discovery</option></select></label></div></details>
 </div><div class="stage-action"><button id="save" disabled>Choose port &amp; save settings</button><p class="hint">Saves Wi-Fi and Moonraker settings to the display. Does not flash firmware.</p><p id="setup-status" role="status" aria-live="polite" class="hint"></p></div></form>
 </section></div>
 <aside class="finish"><h3>On the display</h3><p>Touch and release each orange target to calibrate. Once your settings are saved, the display connects to Wi-Fi and Moonraker.</p></aside>
-<footer><span>Settings are sent over USB, not uploaded to this site.</span><span>Development firmware</span></footer>
-</main><script type="module" src="app.mjs?v=setup-4"></script></body></html>
+
+</main><footer class="foot">
+  <a class="brand" href="/">oznlab</a>
+  <span>© <span data-year>2026</span> oznlab</span>
+  <nav aria-label="Elsewhere">
+    <a href="https://www.youtube.com/@oznlab" target="_blank" rel="noopener">YouTube</a>
+    <a href="https://www.tiktok.com/@oznlab" target="_blank" rel="noopener">TikTok</a>
+    <a href="https://discord.gg/KZWva6dq38" target="_blank" rel="noopener">Discord</a>
+    <a href="https://github.com/ozancs" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</footer><script type="module" src="app.mjs?v=setup-4"></script></body></html>

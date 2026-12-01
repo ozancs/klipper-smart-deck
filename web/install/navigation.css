@@ -36,3 +36,10 @@ header.bar{justify-content:flex-start;border-color:var(--bd);font-family:var(--s
 .bar .cur img{filter:brightness(0);opacity:.85}
 
 .bar img[src$="logo.svg"][src*="klipper-smartdeck"],.bar .cur img[src$="/logo.svg"]{filter:none;opacity:1;background:#25272b;border-radius:8px;padding:4px;box-sizing:border-box}
+
+.foot { border-top: 1px solid var(--bd); padding: 28px var(--gut) 40px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; font: 500 0.875rem/1.4 var(--sans); color: var(--mu); }
+.foot .brand { font: 800 1.2rem/1 var(--sans); letter-spacing: -0.03em; color: var(--tx); text-decoration: none; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-left: auto; }
+.foot a { text-decoration: none; }
+.foot a:hover { color: var(--tx); }
+footer.foot{flex-direction:row;max-width:none;margin:0;justify-content:flex-start}.foot nav{align-items:center}@media(max-width:600px){.foot nav{width:100%;margin-left:0}}
