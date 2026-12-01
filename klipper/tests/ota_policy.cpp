@@ -17,5 +17,10 @@ int main(){const char *sha="0123456789abcdef0123456789abcdef0123456789abcdef0123
  assert(!deck_ota_idle(true,true,false,10000,6000));
  assert(!deck_ota_idle(true,true,false,10000,0));
  assert(deck_ota_idle(true,true,false,10,0xfffffff0u));
- puts("15 OTA model, version, size, hash and printer-state policy checks passed");
+ assert(deck_ota_version_build("3.0-moonraker-dev14")==14);
+ assert(deck_ota_version_build("3.0-moonraker-dev200")==200);
+ assert(deck_ota_version_build("3.0-moonraker-dev4294967296")==0);
+ assert(deck_ota_version_build("3.0-moonraker-dev14bad")==0);
+ assert(deck_ota_version_build("3.0-moonraker")==0);
+ puts("20 OTA model, version, size, hash and printer-state policy checks passed");
 }

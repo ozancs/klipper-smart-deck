@@ -5,12 +5,13 @@
 #include <time.h>
 #include "ota_ca.h"
 #include "ota_policy.h"
-#define DECK_RELEASE_BUILD 13
+#define DECK_RELEASE_BUILD deck_ota_version_build(UI_DECK_VER)
 static const char *ota_site="https://oznlab.com/klipper-smartdeck/install/";
 struct DeckOtaEvent {bool available,supported,busy;int progress;char version[48],message[192];};
 static QueueHandle_t ota_events;
 static std::atomic<int> ota_action{0};
 static void ota_emit(DeckOtaEvent &e,const char *message,bool busy=false,int progress=-1){
+ if(progress<0||progress%10==0)Serial.printf("[ota] %s progress=%d version=%s\n",message,progress,e.version);
  strlcpy(e.message,message,sizeof(e.message));e.busy=busy;e.progress=progress;xQueueOverwrite(ota_events,&e);
 }
 static bool ota_idle(){return deck_ota_idle(moon_online,moon_ready,moon_print_busy,millis(),moon_status_at);}
