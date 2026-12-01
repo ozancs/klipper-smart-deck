@@ -6,7 +6,7 @@
 
 Keep your printer within reach: temperatures, print progress, fans, files and favourite macros on a dedicated touchscreen. Connect directly over Wi-Fi to Moonraker. No hub or ESP-NOW pairing required.
 
-**[Website](https://oznlab.com/klipper-smartdeck/) · [Interactive demo](https://oznlab.com/klipper-smartdeck/demo/) · [USB installer](https://oznlab.com/klipper-smartdeck/install/)**
+**[Website](https://oznlab.com/klipper-smartdeck/) · [Interactive demo](https://oznlab.com/klipper-smartdeck/#demo) · [USB installer](https://oznlab.com/klipper-smartdeck/install/)**
 
 ![Klipper SmartDeck lock screen and dashboard](web/assets/product.png)
 

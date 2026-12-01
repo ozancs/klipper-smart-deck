@@ -4,14 +4,14 @@
   "boards": [
     {
       "board": "JC8048W550",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
-      "validation": "Tested and working on dev10: display, touch, brightness, Wi-Fi scan/reconnect and Moonraker. dev11 is compile-tested; physical regression, printer motion and real printing remain untested.",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
+      "validation": "Display, touch, brightness, Wi-Fi and Moonraker tested on dev10. dev12 adds print thumbnails; physical thumbnail, motion and printing tests are pending.",
       "parts": [
         {
           "path": "firmware/JC8048W550/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "73884baef9b004febf67449f1923155a54b254ca04e273645549877412bd5d20",
+          "sha256": "8e65ba754fa1aafa8e3f7efefe063056dc771d3de3138ec19518cf05d6ef0352",
           "bytes": 16777216,
           "offset": 0
         }
@@ -19,14 +19,14 @@
     },
     {
       "board": "ESP32-8048S070C",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Previously working with hub firmware; colour accuracy and this Moonraker release need verification.",
       "parts": [
         {
           "path": "firmware/ESP32-8048S070C/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "dc453ceb04c600c6b650a6f154693d65ce0736f74579ce263b12977d05d1decc",
+          "sha256": "cd8a2374f30741f1ef07f99de9e89798d14b68721fe0e318c5e6bfd3c1022494",
           "bytes": 16777216,
           "offset": 0
         }
@@ -34,14 +34,14 @@
     },
     {
       "board": "ESP32-8048S043C",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/ESP32-8048S043C/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "f277a941d5b890ef2f1f1a2e4e685aaa143b2f68e36b74b92858912c07ed19d1",
+          "sha256": "51869f5a8224c31f34cc6a804580a833a547e703ceb70d44f526a72cf5747717",
           "bytes": 16777216,
           "offset": 0
         }
@@ -49,14 +49,14 @@
     },
     {
       "board": "ESP32-8048S050C",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/ESP32-8048S050C/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "ff549a66f8f9a985ad634ffc0cc73f4aded33d1df6146d5472c93d019b2a12fc",
+          "sha256": "974923c7fd218136facabf416996b001ba6c1c4bc2951fe15745b88f948c7786",
           "bytes": 16777216,
           "offset": 0
         }
@@ -64,14 +64,14 @@
     },
     {
       "board": "Waveshare ESP32-S3-Touch-LCD-4.3",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Original CH422G revision only. Experimental RGB profile; on/off backlight. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/Waveshare ESP32-S3-Touch-LCD-4.3/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "5eae234974a65fc2a7ad1cd18a7532c5522a9dbcb954a7ba13c2c55751ae4c58",
+          "sha256": "cb2147476bfe34f39a1435d80060e3e92c486bbab4f9a43f3f44a05ba4f44db0",
           "bytes": 8388608,
           "offset": 0
         }
@@ -79,14 +79,14 @@
     },
     {
       "board": "Waveshare ESP32-S3-Touch-LCD-7",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Original CH422G revision only. Experimental RGB profile; on/off backlight. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/Waveshare ESP32-S3-Touch-LCD-7/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "8d658a45b4f3f771744984c7bd53c19e1dd1cc9f125321a25f28da72938b36de",
+          "sha256": "840f7f2b7af7274a5c5b65acb6d1f0879302f174e2a3627a899ae076ad2ecd15",
           "bytes": 8388608,
           "offset": 0
         }
@@ -94,14 +94,14 @@
     },
     {
       "board": "MaTouch7-800x480",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/MaTouch7-800x480/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "71ba18200c1bcae0d44fb75b64f031e1c7dafa069aa797ae51786705bb5bb1b3",
+          "sha256": "78f49df4a989bc109840bf6302b187ee11623e41300b918b5e0c57b6c132ccd3",
           "bytes": 16777216,
           "offset": 0
         }
@@ -109,14 +109,14 @@
     },
     {
       "board": "MaTouch7-1024x600",
-      "version": "3.0-moonraker-dev11",
-      "source_commit": "2d7692918befc788bc87ddc3a91612fa638063b3",
-      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46672865919",
+      "version": "3.0-moonraker-dev12",
+      "source_commit": "a0fd8d1ad8ef5738e5e2a0f9e1946f221c8ee6f6",
+      "build_run": "https://github.com/ozancs/klipper-smart-deck/actions/runs/46682207277",
       "validation": "Experimental native 1024\u00d7600 RGB output with scaled UI. Not tested on physical hardware.",
       "parts": [
         {
           "path": "firmware/MaTouch7-1024x600/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "8e849daa1745d3bad940a7f22b4e929d42f076804a176e37a0775abf3ae1717e",
+          "sha256": "d80458386942bac2b3bc84bf7926537b801e2b55ae5f46cb7b20d6482cbcd6b3",
           "bytes": 16777216,
           "offset": 0
         }
