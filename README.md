@@ -35,9 +35,9 @@ No printer name is hardcoded. Component discovery follows the server; ambiguous 
 
 ## Firmware updates
 
-dev13 adds update checks over HTTPS after Wi-Fi connects and every six hours. A badge beside the printer status opens the update popup. Settings → Wi-Fi → Updates checks manually. Updates are installed only after tapping Update, with a fresh idle Moonraker status; an active/paused print, connection loss or emergency stop prevents or aborts installation. Wi-Fi and calibration settings are preserved.
+dev13 and newer add update checks over HTTPS after Wi-Fi connects and every six hours. A badge beside the printer status opens the update popup. Settings → Wi-Fi → Updates checks manually. Updates are installed only after tapping Update, with a fresh idle Moonraker status; an active/paused print, connection loss or emergency stop prevents or aborts installation. Wi-Fi and calibration settings are preserved.
 
-Guition and the other 16 MB dual-slot profiles support OTA. Existing Waveshare profiles use USB updates; their popup shows the installer URL. Devices running dev12 or earlier need one USB update to dev13 first. Automatic rollback is confirmed after the new firmware runs its display/UI for 30 seconds; OTA transfer and rollback still need physical validation.
+Guition and the other 16 MB dual-slot profiles support OTA. Existing Waveshare profiles use USB updates; their popup shows the installer URL. Devices running dev12 or earlier need one USB update to the current release first. Downloads are buffered and verified in PSRAM. The screen intentionally goes dark only while installing to flash, then restarts; this avoids showing corrupted RGB frames. Automatic rollback is confirmed after the new firmware runs its display/UI for 30 seconds; OTA transfer and rollback still need physical validation.
 
 ## Hardware
 

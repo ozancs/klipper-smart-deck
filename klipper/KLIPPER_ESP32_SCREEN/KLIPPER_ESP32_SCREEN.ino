@@ -147,7 +147,7 @@ void loop(){
   if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);deck_rgb_restart();}
 
   static const uint32_t off_ms[]={0,30000,60000,120000,300000,600000};
-  if(!touch_calibrating && screen_off_idx<6 && off_ms[screen_off_idx] && lv_display_get_inactive_time(disp)>off_ms[screen_off_idx]) {
+  if(!moon_updating && !touch_calibrating && screen_off_idx<6 && off_ms[screen_off_idx] && lv_display_get_inactive_time(disp)>off_ms[screen_off_idx]) {
     if(saver_enabled)ui_saver_show();else if(!screen_asleep){screen_asleep=true;set_backlight(0);}
   }
   static String line;
@@ -155,7 +155,7 @@ void loop(){
     if(line.startsWith("{"))serial_configure(line);
     else if(line=="identify")Serial.printf("{\"board\":\"%s\",\"version\":\"%s\"}\n",DECK_BOARD_ID,UI_DECK_VER);
     else if(line=="ota-check")deck_ota_check();
-    else if(line=="ota-status")Serial.printf("[ota] busy=%d version=%s\n",(int)moon_updating.load(),UI_DECK_VER);
+    else if(line=="ota-status"){const esp_partition_t *active=esp_ota_get_running_partition();esp_ota_img_states_t state=ESP_OTA_IMG_UNDEFINED;esp_ota_get_state_partition(active,&state);Serial.printf("[ota] busy=%d version=%s slot=0x%lx state=%d\n",(int)moon_updating.load(),UI_DECK_VER,(unsigned long)active->address,(int)state);}
     else if(line=="wifi-scan")deck_wifi_scan();
     else if(line=="wifi-status")Serial.printf("[wifi] configured network=%s status=%d reason=%d\n",cfg_ssid.c_str(),(int)WiFi.status(),moon_wifi_reason.load());
     else if(line=="clock-status"){char text[8];moon_clock_text(text,sizeof(text));Serial.printf("[clock] %s UTC offset=%d synced=%d\n",text,moon_clock_offset_minutes,(int)(moon_clock_epoch!=0));}

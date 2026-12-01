@@ -91,4 +91,4 @@ static void ota_worker(void*){
  }
 }
 static void ota_start(){ota_events=xQueueCreate(1,sizeof(DeckOtaEvent));assert(ota_events);assert(xTaskCreatePinnedToCore(ota_worker,"deck_ota",12288,nullptr,1,nullptr,0)==pdPASS);}
-static void ota_service(){static bool writing=false;if(writing&&!moon_updating)deck_rgb_restart();writing=moon_updating;DeckOtaEvent e;if(xQueueReceive(ota_events,&e,0)==pdTRUE)ui_ota_status(e.available,e.supported,e.busy,e.progress,e.version,e.message);}
+static void ota_service(){DeckOtaEvent e;if(xQueueReceive(ota_events,&e,0)==pdTRUE)ui_ota_status(e.available,e.supported,e.busy,e.progress,e.version,e.message);}
