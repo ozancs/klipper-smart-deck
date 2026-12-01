@@ -68,3 +68,5 @@ h1{font-size:18px}
 header{gap:12px}
 header a{font-size:12px}
 }
+
+.password-field{min-width:0}.password-control{position:relative;margin:7px 0 16px}.password-control input{margin:0;padding-right:52px;font-size:13px}.password-control .password-toggle{position:absolute;right:1px;top:1px;bottom:1px;width:44px;min-height:0;padding:0;margin:0;display:grid;place-items:center;background:transparent;border:0;border-radius:4px;color:var(--muted);cursor:pointer}.password-control .password-toggle:hover{background:#2d333b;color:var(--ink)}.password-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}

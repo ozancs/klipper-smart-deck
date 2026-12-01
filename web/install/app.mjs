@@ -1,4 +1,4 @@
-import {saveToSerial} from './serial-setup.mjs';
+import {saveToSerial} from './serial-setup.mjs?v=setup-3';
 import {parseConfigs} from './config-parser.mjs';
 const $=id=>document.getElementById(id);
 $('utc-offset').value=-new Date().getTimezoneOffset();
@@ -38,3 +38,11 @@ $('setup').addEventListener('submit',async e=>{
 });
 
 $('save').disabled=false;
+
+$('toggle-password').addEventListener('click',()=>{
+ const show=$('wifi-password').type==='password';
+ $('wifi-password').type=show?'text':'password';
+ $('toggle-password').setAttribute('aria-label',show?'Hide Wi-Fi password':'Show Wi-Fi password');
+ $('toggle-password').title=show?'Hide password':'Show password';
+ $('password-eye-slash').toggleAttribute('hidden',!show);
+});

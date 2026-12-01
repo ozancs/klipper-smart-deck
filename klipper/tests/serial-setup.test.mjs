@@ -29,3 +29,13 @@ test('does not send credentials when the selected board differs from firmware id
  await assert.rejects(saveToSerial(serial,{password:'test'},()=>{},15000,'ESP32-8048S070C'),/select that board/);
  assert.deepEqual(state.writes,['identify\n']);assert.ok(state.closed);
 });
+
+test('explains an unavailable port without writing settings or closing another owner',async()=>{
+ let closed=false,writes=0;
+ const port={readable:{},open:async()=>{throw new DOMException('Failed to open serial port.','NetworkError');},close:async()=>{closed=true;},writable:{getWriter:()=>{writes++;}}};
+ await assert.rejects(saveToSerial({requestPort:async()=>port},{password:'test'}),/Close the flashing dialog/);
+ assert.equal(writes,0);assert.equal(closed,false);
+});
+test('explains cancelling the USB chooser',async()=>{
+ await assert.rejects(saveToSerial({requestPort:async()=>{throw new DOMException('No port','NotFoundError');}},{}),/No USB port selected/);
+});

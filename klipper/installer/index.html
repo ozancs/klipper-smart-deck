@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klipper SmartDeck · USB setup</title>
-<link rel="stylesheet" href="style.css?v=setup-2">
+<link rel="stylesheet" href="style.css?v=setup-3">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script></head>
 <body><main>
 <header><h1><a href="../" style="color:inherit;text-decoration:none">Klipper SmartDeck</a></h1><a href="https://github.com/ozancs/Klipper-Smart-Deck">Documentation</a></header>
@@ -18,7 +18,7 @@
 <section class="stage" aria-labelledby="settings-heading">
 <div class="stage-heading"><span class="step">2</span><div><h3 id="settings-heading">Save connection settings</h3><p>After flashing, connect to the same USB port again.</p></div></div>
 <form id="setup" onsubmit="return false" autocomplete="off"><div class="stage-body">
-<div class="grid"><label>Wi-Fi network<input name="ssid" required maxlength="32" autocomplete="off" placeholder="Network name"></label><label>Wi-Fi password<input name="password" type="password" maxlength="64" autocomplete="off" placeholder="Network password"></label></div>
+<div class="grid"><label>Wi-Fi network<input name="ssid" required maxlength="32" autocomplete="off" placeholder="Network name"></label><div class="password-field"><label for="wifi-password">Wi-Fi password</label><div class="password-control"><input id="wifi-password" name="password" type="password" maxlength="64" autocomplete="off" placeholder="Network password"><button id="toggle-password" class="password-toggle" type="button" aria-label="Show Wi-Fi password" aria-controls="wifi-password" title="Show password"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="password-eye-slash" d="m3 3 18 18" hidden/></svg></button></div></div></div>
 <div class="host-row"><label>Moonraker hostname or IP<input name="host" required placeholder="printer.local" autocomplete="off"></label><label>Port<input name="port" type="number" value="7125" min="1" max="65535" required></label></div>
 <details><summary>Advanced settings</summary><div class="grid details-body"><label>API key (if required)<input name="apiKey" type="password" autocomplete="off"></label><label>UTC offset (minutes)<input id="utc-offset" name="utcOffsetMinutes" type="number" min="-720" max="840" step="1" value="0" required></label></div><p class="hint">Time zone is filled from your browser. Save again after a daylight-saving change.</p></details>
 <details><summary>Import printer.cfg · optional</summary><p class="hint">Drop printer.cfg and included .cfg files to choose component mappings. Wi-Fi and Moonraker address must be entered above. Files are read locally.</p>
@@ -28,4 +28,4 @@
 </section></div>
 <aside class="finish"><h3>On the display</h3><p>Touch and release each orange target to calibrate. Once your settings are saved, the display connects to Wi-Fi and Moonraker.</p></aside>
 <footer><span>Settings are sent over USB, not uploaded to this site.</span><span>Development firmware</span></footer>
-</main><script type="module" src="app.mjs?v=setup-2"></script></body></html>
+</main><script type="module" src="app.mjs?v=setup-3"></script></body></html>

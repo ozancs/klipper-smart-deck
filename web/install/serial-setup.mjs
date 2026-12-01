@@ -1,7 +1,15 @@
 export async function saveToSerial(serial,data,onProgress=()=>{},timeoutMs=15000,expectedBoard=""){
- let port,reader,writer,timer,pingTimer,timedOut=false,configured=false;
+ let port,reader,writer,timer,pingTimer,timedOut=false,configured=false,opened=false;
  try{
-  port=await serial.requestPort();await port.open({baudRate:115200});
+    try{port=await serial.requestPort();}
+  catch(error){if(error.name==='NotFoundError')throw Error('No USB port selected. Click Choose port & save settings and select your display.');throw error;}
+  onProgress('Opening the USB port…');
+  try{await port.open({baudRate:115200});opened=true;}
+  catch(error){
+   if(error.name==='NetworkError'||error.name==='InvalidStateError'||/open serial port/i.test(error.message))
+    throw Error('Cannot open the USB port. Close the flashing dialog, Logs & Console, and any other serial monitor. Then choose the display port again. If it still fails, unplug and reconnect USB. Your settings have not been sent; no need to flash again.');
+   throw error;
+  }
   writer=port.writable.getWriter();reader=port.readable.getReader();
   timer=setTimeout(()=>{timedOut=true;reader.cancel().catch(()=>{});},timeoutMs);
   const ping=()=>writer.write(new TextEncoder().encode('identify\n')).catch(()=>{});
@@ -30,6 +38,6 @@ export async function saveToSerial(serial,data,onProgress=()=>{},timeoutMs=15000
   throw Error(timedOut?'No confirmation from the screen. Check that Klipper firmware is installed.':'Connection ended before confirmation.');
  }finally{
   clearTimeout(timer);clearInterval(pingTimer);
-  try{reader?.releaseLock();}finally{try{writer?.releaseLock();}finally{if(port?.readable)await port.close();}}
+  try{reader?.releaseLock();}finally{try{writer?.releaseLock();}finally{if(opened)await port.close();}}
  }
 }
