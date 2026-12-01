@@ -1,5 +1,5 @@
 """Build the independent Klipper firmware (Arduino ESP32 3.3.2)."""
-import argparse, json, subprocess, tempfile, shutil, re
+import argparse, json, subprocess, tempfile, shutil, re, hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 TARGETS={"JC8048W550":"DECK_PROFILE_5INCH", "ESP32-8048S070C":"DECK_PROFILE_7INCH", "ESP32-8048S043C":"DECK_PROFILE_43C", "ESP32-8048S050C":"DECK_PROFILE_50C", "Waveshare ESP32-S3-Touch-LCD-4.3":"DECK_PROFILE_WAVE43", "Waveshare ESP32-S3-Touch-LCD-7":"DECK_PROFILE_WAVE7", "MaTouch7-800x480":"DECK_PROFILE_MATOUCH", "MaTouch7-1024x600":"DECK_PROFILE_MATOUCH_UHD"}
@@ -42,4 +42,12 @@ def main():
         if not merged.is_file(): raise SystemExit("Missing merged firmware image")
         manifest={"name":"Klipper SmartDeck — "+a.board,"version":re.search(r'#define UI_DECK_VER "([^"]+)"',(sketch/"ui_deck.h").read_text(encoding="utf-8")).group(1),"new_install_prompt_erase":True,"builds":[{"chipFamily":"ESP32-S3","parts":[{"path":merged.name,"offset":0}]}]}
         (a.output/"manifest.json").write_text(json.dumps(manifest,indent=2))
+        app=(a.output/"KLIPPER_ESP32_SCREEN.ino.bin").read_bytes()
+        if not app or app[0]!=0xE9 or len(app)>0x300000: raise SystemExit("Invalid OTA application image")
+        build=int(re.search(r"dev(\d+)$",manifest['version']).group(1))
+        ota_name=f"ota-{build}.bin"
+        (a.output/ota_name).write_bytes(app)
+        ota={"board":a.board,"version":manifest['version'],"build":build,"file":ota_name,"bytes":len(app),"sha256":hashlib.sha256(app).hexdigest(),"ota_supported":not a.board.startswith("Waveshare")}
+        (a.output/"ota.json").write_text(json.dumps(ota,indent=2)+"\n",encoding="utf-8")
+
 if __name__=="__main__":main()

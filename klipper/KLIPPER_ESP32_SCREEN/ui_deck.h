@@ -28,7 +28,7 @@ extern "C" {
 /* ---- kurulum ---- */
 #define UI_THEME_N 16   /* tema sayisi (Settings > Theme listesi) */
 #define UI_SPOOL_MAX 12 /* Spoolman makara listesi ust siniri */
-#define UI_DECK_VER "3.0-moonraker-dev12"   /* System Health > Firmware satirinda gorunur */
+#define UI_DECK_VER "3.0-moonraker-dev13"   /* System Health > Firmware satirinda gorunur */
 void ui_deck_prefs(int bright_pct, uint16_t scroff_idx, uint16_t dsleep_idx,
                    int theme /*0..14*/, int saver_on);
 /* WiFi/baglanti tercihlerini NVS'ten UI modeline ver (init'ten ONCE cagir) */
@@ -189,6 +189,8 @@ extern void deck_wifi_save(const char *ssid, const char *pass,
                            const char *ip, int port);  /* NVS'e yaz        */
 extern void deck_wifi_scan(void);               /* async ag taramasi baslat */
 extern void deck_wifi_test(void);               /* baglanti testini baslat  */
+void ui_ota_status(bool available,bool supported,bool busy,int progress,const char *version,const char *message);
+extern void deck_ota_check(void);
 extern void deck_ota_start(void);   /* WiFi'ye bagla, OTA yukleme sunucusu ac */
 extern void deck_wifi_api_save(const char *api);/* Moonraker API key -> NVS */
 extern void deck_lock(int on);                  /* slide-to-unlock kalici   */

@@ -2235,6 +2235,40 @@ static void cb_goto_spool(lv_event_t *e){ (void)e; show_page(PG_SPOOL); }
 static void cb_goto_temp(lv_event_t *e) { (void)e; show_page(PG_TEMP); }
 static void cb_back_home(lv_event_t *e) { (void)e; show_page(PG_HOME); }
 
+/* Screen firmware updates. Transport only posts state; all LVGL work is here. */
+static lv_obj_t *ota_badge,*ota_overlay,*ota_text,*ota_title,*ota_install;
+static bool ota_available,ota_supported,ota_busy;
+static int ota_progress=-1;
+static char ota_version[48],ota_message[192]="Check for screen firmware updates.";
+static void ota_layout(void){
+ if(!ota_badge||!tb_state)return;
+ lv_obj_update_layout(tb_state);int x=lv_obj_get_x(tb_state)+lv_obj_get_width(tb_state)+12;if(x>518)x=518;
+ lv_obj_set_pos(ota_badge,x,7);
+}
+static void ota_render(void){
+ if(ota_badge){if(ota_available)lv_obj_remove_flag(ota_badge,LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(ota_badge,LV_OBJ_FLAG_HIDDEN);ota_layout();}
+ if(!ota_text)return;
+ char text[300];if(ota_progress>=0)snprintf(text,sizeof(text),"%s\n\n%d%%",ota_message,ota_progress);else snprintf(text,sizeof(text),"%s",ota_message);
+ lbl_set(ota_text,text);lbl_fmt(ota_title,"Screen update%s%s",ota_version[0]?" - ":"",ota_version);
+ if(ota_available&&ota_supported)lv_obj_remove_flag(ota_install,LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(ota_install,LV_OBJ_FLAG_HIDDEN);
+ if(ota_busy)lv_obj_add_state(ota_install,LV_STATE_DISABLED);else lv_obj_remove_state(ota_install,LV_STATE_DISABLED);
+}
+void ui_ota_status(bool available,bool supported,bool busy,int progress,const char *version,const char *message){
+ ota_available=available;ota_supported=supported;ota_busy=busy;ota_progress=progress;
+ strlcpy(ota_version,version?version:"",sizeof(ota_version));strlcpy(ota_message,message?message:"",sizeof(ota_message));ota_render();
+}
+static void ota_close(lv_event_t *e){(void)e;lv_obj_add_flag(ota_overlay,LV_OBJ_FLAG_HIDDEN);}
+static void ota_install_cb(lv_event_t *e){(void)e;if(ota_available&&ota_supported&&!ota_busy){ota_busy=true;ota_progress=0;strlcpy(ota_message,"Preparing update...",sizeof(ota_message));ota_render();deck_ota_start();}}
+static void ota_open(lv_event_t *e){(void)e;ota_render();lv_obj_remove_flag(ota_overlay,LV_OBJ_FLAG_HIDDEN);lv_obj_move_foreground(ota_overlay);if(!ota_available&&!ota_busy)deck_ota_check();}
+static void build_ota(void){
+ ota_overlay=lv_obj_create(lv_layer_top());lv_obj_set_size(ota_overlay,800,480);lv_obj_set_pos(ota_overlay,0,0);deck_style_bg_color(ota_overlay,lv_color_hex(0),0);lv_obj_set_style_bg_opa(ota_overlay,LV_OPA_60,0);lv_obj_set_style_border_width(ota_overlay,0,0);lv_obj_set_style_radius(ota_overlay,0,0);lv_obj_clear_flag(ota_overlay,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(ota_overlay,LV_OBJ_FLAG_HIDDEN);
+ lv_obj_t *box=mk_card(ota_overlay);lv_obj_set_size(box,570,290);lv_obj_center(box);
+ ota_title=mk_label(box,&lv_font_montserrat_18,C(ink),"Screen update");lv_obj_set_pos(ota_title,16,16);lv_obj_set_width(ota_title,530);lv_label_set_long_mode(ota_title,LV_LABEL_LONG_DOT);
+ ota_text=mk_label(box,&lv_font_montserrat_16,C(muted),"");lv_obj_set_pos(ota_text,16,58);lv_obj_set_width(ota_text,530);lv_label_set_long_mode(ota_text,LV_LABEL_LONG_WRAP);
+ mk_btn(box,16,224,180,44,"Close",BK_DEF,&lv_font_montserrat_16,ota_close,NULL);
+ ota_install=mk_btn(box,364,224,180,44,"Update",BK_PRI,&lv_font_montserrat_16,ota_install_cb,NULL);ota_render();
+}
+
 /* ============================ TOPBAR + NAV ============================ */
 /* demo: .top 800x46, logo 26px, ad 14/700, durum 12px, sinyal + 96x30 STOP */
 static void build_topbar(void) {
@@ -2270,11 +2304,15 @@ static void build_topbar(void) {
 
     tb_name = mk_label(tb, &lv_font_montserrat_14, C(ink), M.pname);
     lv_obj_set_pos(tb_name, 48, 14);
+    lv_obj_set_style_max_width(tb_name,220,0);lv_label_set_long_mode(tb_name,LV_LABEL_LONG_DOT);
 
     tb_state = mk_label(tb, &lv_font_montserrat_12, C(muted), "connecting...");
     lv_obj_align_to(tb_state, tb_name, LV_ALIGN_OUT_RIGHT_MID, 10, 0);
     lv_obj_set_ext_click_area(tb_state, 10);
     lv_obj_add_event_cb(tb_state, cb_goto, LV_EVENT_CLICKED, (void *)(intptr_t)PG_WIFI);
+
+    ota_badge=mk_btn(tb,400,7,112,32,LV_SYMBOL_DOWNLOAD " Update",BK_DEF,&lv_font_montserrat_12,ota_open,NULL);
+    ota_render();
 
     /* sinyal cubuklari â€” demo: 3 px genis, [6,9,12,15], tiklayinca health */
     lv_obj_t *sig = lv_obj_create(tb);
@@ -5821,18 +5859,6 @@ static void cb_wf_test(lv_event_t *e) {
     wifi_test_render();
     deck_wifi_test();
 }
-/* OTA: hub linkini dusurup panel uzerinde yukleme sunucusu acar */
-static void act_wf_ota(void) {
-    wf_save_from_fields();
-    M.wtest_n = 0;
-    wifi_test_render();
-    deck_ota_start();
-}
-static void cb_wf_ota(lv_event_t *e) {
-    (void)e;
-    show_confirm("Start OTA update mode?\nThe hub link drops until it finishes.",
-                 act_wf_ota);
-}
 static void cb_wf_scan(lv_event_t *e) {
     (void)e;
     if (M.w_scanning) return;
@@ -6044,6 +6070,7 @@ static void build_wifi(void) {
     /* ---------------- sol: ag listesi ---------------- */
     lv_obj_t *lc = mk_box(pg, 12, 12, 330, 362, false);
     T(lc, 10, 12, &lv_font_montserrat_14, C(ink), "Networks");
+    mk_btn(lc,120,8,98,34,"Updates",BK_DEF,&lv_font_montserrat_12,ota_open,NULL);
     lv_obj_t *sb = mk_btn(lc, 226, 8, 94, 34, LV_SYMBOL_REFRESH " Scan",
                           BK_DEF, &lv_font_montserrat_12, cb_wf_scan, NULL);
     wf_scan_lbl = lv_obj_get_child(sb, 0);
@@ -6197,6 +6224,7 @@ void ui_set_state(const char *state, bool printing, bool paused, bool link_up) {
         deck_style_text_color(tb_state, col, 0);
         if (!M.w_ssid[0] || !M.w_ip[0]) lv_obj_add_flag(tb_state, LV_OBJ_FLAG_CLICKABLE);
         else lv_obj_remove_flag(tb_state, LV_OBJ_FLAG_CLICKABLE);
+        ota_layout();
     }
     /* pause butonu gorseli */
     if (h_pause && h_pause_ic) {
@@ -6533,6 +6561,7 @@ void ui_files_end(void) {
 
 /* ============================ KURULUM ============================ */
 static void build_all(void) {
+    ota_badge=ota_overlay=ota_text=ota_title=ota_install=NULL;
     P = &PALS[(M.theme >= 0 && M.theme < UI_THEME_N) ? M.theme : 1];
     styles_init();
 
@@ -6561,6 +6590,7 @@ static void build_all(void) {
     build_nav();
     /* sayfalar LAZY kurulur (show_page) â€” LVGL havuzunu korur */
     build_confirm();
+    build_ota();
     build_numpad();
     build_speed_popup();
     build_alert();

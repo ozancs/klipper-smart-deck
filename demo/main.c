@@ -52,6 +52,9 @@ void deck_wifi_save(const char*s,const char*p,const char*h,int port){(void)s;(vo
 void deck_wifi_api_save(const char*p){(void)p;}
 void deck_wifi_scan(void){ui_wifi_nets_begin(2);ui_wifi_nets_add("Demo Wi-Fi",-48,1);ui_wifi_nets_add("Workshop",-65,1);ui_wifi_nets_end();}
 void deck_wifi_test(void){ui_wifi_test_line("Demo only: no network request was sent.");}
-void deck_ota_start(void){ui_toast("Firmware updates are unavailable in the demo");}
+void deck_ota_start(void){ui_ota_status(false,false,false,-1,"","Demo only. No firmware is downloaded.");}
+void deck_ota_check(void){ui_ota_status(false,false,false,-1,"","Demo only. Install screen firmware at:\noznlab.com/klipper-smartdeck/install/");}
 static void loop(void){lv_timer_handler();}
 int main(void){lv_init();lv_tick_set_cb(ticks);lv_display_t*d=lv_display_create(800,480);lv_display_set_color_format(d,LV_COLOR_FORMAT_RGB565);lv_display_set_buffers(d,pixels,NULL,sizeof(pixels),LV_DISPLAY_RENDER_MODE_PARTIAL);lv_display_set_flush_cb(d,flush);lv_indev_t*i=lv_indev_create();lv_indev_set_type(i,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(i,read_touch);lv_timer_set_period(lv_indev_get_read_timer(i),5);ui_deck_prefs(100,0,0,1,1);ui_wifi_prefs(1,"Demo Wi-Fi","","demo.local",7125);uint32_t fav[6];for(int j=0;j<6;j++){uint32_t h=2166136261u;for(const char*s=macros[j];*s;s++){h^=(uint8_t)*s;h*=16777619u;}fav[j]=h;}ui_macflags_prefs(fav,6,NULL,0);ui_deck_init();demo_reset();ui_console_line(UI_CON_INFO,"Interactive preview. All printer actions are simulated.");emscripten_set_main_loop(loop,0,1);return 0;}
+
+EMSCRIPTEN_KEEPALIVE void demo_update_preview(int supported){ui_ota_status(true,supported!=0,false,-1,"Demo update",supported?"Preview only. The screen would restart after verification.":"USB update required. On your computer, go to:\noznlab.com/klipper-smartdeck/install/\nChoose your display and install the update.");}

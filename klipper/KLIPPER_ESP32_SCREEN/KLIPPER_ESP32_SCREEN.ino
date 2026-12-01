@@ -11,6 +11,8 @@
 #include "moonraker_clock.h"
 #include "moonraker_transport.h"
 #include "moonraker_model.h"
+#include "ota_update.h"
+extern "C" bool verifyRollbackLater(){return true;}
 
 static Preferences prefs;
 static lv_display_t *disp;
@@ -47,7 +49,8 @@ void deck_wifi_save(const char *ssid,const char *pass,const char *host,int port)
 void deck_wifi_api_save(const char *api){cfg_api=api;prefs.putString("api",cfg_api);}
 void deck_wifi_scan(){moon_send_queue(moon_in,"scan","");}
 void deck_wifi_test(){moon_send_queue(moon_in,"configure",connection_json());}
-void deck_ota_start(){ui_toast("Use the browser installer to update firmware");}
+void deck_ota_start(){if(!moon_updating)ota_action=2;}
+void deck_ota_check(){if(!moon_updating)ota_action=1;}
 static void touch_read(lv_indev_t *indev,lv_indev_data_t *data){
   data->continue_reading=deck_touch_read(tp);if(deck_touch_cancelled)lv_indev_wait_release(indev);
   int x=tp.points[0].x,y=tp.points[0].y;
@@ -135,10 +138,10 @@ void setup(){
   if(calibrated)prefs.getBytes("touch",touch_matrix,sizeof(touch_matrix));else touch_calibration_start();
   if(calibrated && (cfg_ssid.isEmpty()||cfg_host.isEmpty()))ui_open_connection();
   lv_refr_now(disp);deck_backlight_attach();first_frame=true;set_backlight(cfg_brightness);
-  moon_start(connection_json());Serial.printf("[boot] Klipper SmartDeck %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
+  moon_start(connection_json());ota_start();Serial.printf("[boot] Klipper SmartDeck %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
 }
 void loop(){
-  lv_timer_handler();touch_calibration_update();moon_service();moon_clock_tick();deck_rgb_stats();
+  lv_timer_handler();touch_calibration_update();moon_service();ota_service();moon_clock_tick();deck_rgb_stats();
   if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);deck_rgb_restart();}
 
   static const uint32_t off_ms[]={0,30000,60000,120000,300000,600000};
@@ -149,6 +152,8 @@ void loop(){
   while(Serial.available()){char c=Serial.read();if(c=='\n'){
     if(line.startsWith("{"))serial_configure(line);
     else if(line=="identify")Serial.printf("{\"board\":\"%s\",\"version\":\"%s\"}\n",DECK_BOARD_ID,UI_DECK_VER);
+    else if(line=="ota-check")deck_ota_check();
+    else if(line=="ota-status")Serial.printf("[ota] busy=%d version=%s\n",(int)moon_updating.load(),UI_DECK_VER);
     else if(line=="wifi-scan")deck_wifi_scan();
     else if(line=="wifi-status")Serial.printf("[wifi] configured network=%s status=%d reason=%d\n",cfg_ssid.c_str(),(int)WiFi.status(),moon_wifi_reason.load());
     else if(line=="clock-status"){char text[8];moon_clock_text(text,sizeof(text));Serial.printf("[clock] %s UTC offset=%d synced=%d\n",text,moon_clock_offset_minutes,(int)(moon_clock_epoch!=0));}
@@ -165,5 +170,7 @@ void loop(){
     else if(line=="ui-design-audit")ui_design_review(7);
     line="";
   }else if(c!='\r' && line.length()<4096)line+=c;}
+  static bool ota_confirmed=false;
+  if(!ota_confirmed && first_frame && millis()>30000){esp_ota_mark_app_valid_cancel_rollback();ota_confirmed=true;}
   delay(1);
 }

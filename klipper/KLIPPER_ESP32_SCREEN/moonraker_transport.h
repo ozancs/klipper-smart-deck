@@ -16,7 +16,7 @@ struct MoonMessage { char *text; char kind[20]; uint32_t generation; };
 struct MoonThumbnail { char filename[512]; uint8_t pixels[96*96*2]; };
 static void moon_ui_thumbnail(const MoonThumbnail *);
 static QueueHandle_t moon_in, moon_out;
-static std::atomic<bool> moon_online{false};
+static std::atomic<bool> moon_online{false},moon_updating{false};
 static std::atomic<int> moon_wifi_reason{0};
 static std::atomic<bool> moon_print_busy{true},moon_ready{false},moon_estop_pending{false};
 static std::atomic<uint32_t> moon_status_at{0},moon_generation{0};
@@ -24,17 +24,17 @@ static void moon_ui_event(const char *, const char *);
 // HTTPClient decodes chunked bodies into this bounded sink. Never let an
 // unknown Content-Length exhaust PSRAM via getString().
 class MoonBody : public Stream {
-  String &value;
+  String &value;size_t limit;
 public:
   bool overflow=false;
-  explicit MoonBody(String &v):value(v){}
+  explicit MoonBody(String &v,size_t max_bytes=512*1024):value(v),limit(max_bytes){}
   int available() override {return 0;}
   int read() override {return -1;}
   int peek() override {return -1;}
   void flush() override {}
   size_t write(uint8_t c) override {return write(&c,1);}
   size_t write(const uint8_t *p,size_t n) override {
-    if(value.length()+n>512*1024){overflow=true;return 0;}
+    if(value.length()+n>limit){overflow=true;return 0;}
     if(!value.concat((const char*)p,n)){overflow=true;return 0;}
     return n;
   }
@@ -122,6 +122,7 @@ static void moon_worker(void *) {
       JsonDocument job;if(deserializeJson(job,value)){emit("error","Invalid request");continue;}
       bool mutation=strcmp(job["method"]|"GET","GET")!=0;
       if(mutation){
+        if(moon_updating){emit("error","Screen update in progress; command not sent");continue;}
         if((job["generation"]|0u)!=moon_generation.load() || millis()-(job["created"]|0u)>2000){emit("error","Expired command discarded; try again");continue;}
         if(!moon_ready || !moon_status_at || millis()-moon_status_at.load()>2000){emit("error","Fresh ready printer status required; command discarded");continue;}
         // Re-check the server immediately before every write. Do not execute an
@@ -227,7 +228,7 @@ static void moon_worker(void *) {
     }
     // At most one thumbnail HTTP step per iteration. Commands and status polling
     // run first. PNG decoding uses the standard heap, never LVGL's UI allocator.
-    if(discovered && moon_online && thumb_stage && !moon_estop_pending && uxQueueMessagesWaiting(moon_in)==0 && (int32_t)(millis()-thumb_retry)>=0) {
+    if(discovered && moon_online && !moon_updating && thumb_stage && !moon_estop_pending && uxQueueMessagesWaiting(moon_in)==0 && (int32_t)(millis()-thumb_retry)>=0) {
       const uint32_t generation=moon_generation.load();bool ok=false;
       if(thumb_stage==1){
         String answer;JsonDocument metadata;

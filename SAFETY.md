@@ -35,3 +35,11 @@ Next hardware gate: first verify display, touch, connection loss/recovery and re
 ## dev12 thumbnail update
 
 Current-file thumbnails are fetched with read-only metadata/file requests on the network task. PNG input is limited to 512 KiB and 512×512 pixels; decoding uses the standard heap, separate from LVGL. Only the UI task copies the completed RGB565 image into LVGL. Filename and connection-generation checks discard obsolete frames. Requests run behind commands and status polling, one HTTP step per worker iteration, with at most three attempts. Missing/unsupported images retain the placeholder. Physical thumbnail display validation is pending; prior command safety limits still apply.
+
+## dev13 OTA update
+
+Firmware checks a fixed oznlab HTTPS endpoint using ISRG X1/X2 trust roots and verified time. A board-specific manifest pins build number, application size and SHA-256; older/same builds, wrong boards, invalid hashes and oversized images are refused. Only the inactive app partition is written. Boot selection changes only after a complete download, matching SHA-256 and ESP image validation. NVS and bootloader are untouched.
+
+An independent OTA task leaves Moonraker polling and UI running. Installation requires a fresh idle printer status throughout transfer; writes from the screen are blocked while updating, while E-stop remains available and aborts OTA through the connection generation. There remains a small race between the final idle check and reboot; a screen reboot does not stop or start the printer. The first release requires USB installation. Single-slot boards get a USB installer popup.
+
+Arduino automatic early OTA confirmation is deferred until the application has run its UI for 30 seconds. This does not prove every peripheral or printer function works. Physical update/interruption/rollback validation remains pending; no print, motion or heating is initiated for testing.
