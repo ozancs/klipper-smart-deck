@@ -70,3 +70,11 @@ header a{font-size:12px}
 }
 
 .password-field{min-width:0}.password-control{position:relative;margin:7px 0 16px}.password-control input{margin:0;padding-right:52px;font-size:13px}.password-control .password-toggle{position:absolute;right:1px;top:1px;bottom:1px;width:44px;min-height:0;padding:0;margin:0;display:grid;place-items:center;background:transparent;border:0;border-radius:4px;color:var(--muted);cursor:pointer}.password-control .password-toggle:hover{background:#2d333b;color:var(--ink)}.password-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+.feedback{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-top:12px;border:1px solid;border-radius:6px;font-size:13px;line-height:1.5;text-align:left}
+.feedback-label{font-size:13px;font-weight:650}
+.feedback[data-state="success"]{color:#b6f1ca;background:#153425;border-color:#367c54}
+.feedback[data-state="error"]{color:#ffd0d0;background:#3b2025;border-color:#a95860}
+.feedback[data-state="pending"],.feedback[data-state="info"]{color:#c8dfff;background:#1b2d43;border-color:#496d98}
+.feedback[data-state="warning"]{color:#ffe1a3;background:#382e1b;border-color:#8e7439}
+.feedback .feedback-label{color:inherit}
