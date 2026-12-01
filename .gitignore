@@ -1,0 +1,6 @@
+klipper/.build/
+klipper/KLIPPER_ESP32_SCREEN/config/force_lv_config.h
+klipper/installer/firmware/
+.build/
+node_modules/
+__pycache__/

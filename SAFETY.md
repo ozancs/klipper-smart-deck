@@ -1,0 +1,33 @@
+# Command and stability review — dev11
+
+Review scope: UI actions, command translation, queued HTTP delivery, connection/config handling and the browser simulator. No real motion, heating or print was initiated for this review. Tests are evidence for the stated behavior, not a guarantee that a printer or user macro is safe.
+
+## Fixed in this revision
+
+| Finding | Change |
+| --- | --- |
+| Manual motion and maintenance could be sent during an active or paused print | A shared policy blocks jog, homing, motor disable, maintenance, restart and arbitrary macros while printing/paused or when print state is unknown. Print controls and temperature/fan/speed/flow adjustments remain available. |
+| An old idle action could survive a delayed network request or reconnection | Writes expire after 2 seconds, carry a connection generation, require a fresh ready status and re-query Moonraker immediately before dispatch. Print start, deletion and host power actions are blocked while busy. |
+| Emergency stop shared a potentially full command queue | E-stop has a separate atomic pending flag and invalidates older writes. It is dispatched before queued work on the next worker iteration. UI says “requested”; only a successful HTTP response produces an acknowledgement. Failed delivery reports the physical-stop fallback. |
+| Origin override bypassed the printer's established coordinates | `SET_KINEMATIC_POSITION` and `FORCE_MOVE` are rejected, including idle console commands. Origin action now tells the user to home instead. |
+| HTTP bodies with unknown size could grow without bound | Chunked and fixed-length bodies use a bounded sink, capped at 512 KiB. Overflow/allocation failures become request failures. |
+| Unlock slider showed a second rounded fill behind the thumb | The indicator is transparent, leaving one track and one moving thumb. |
+
+## Validation
+
+- 32 assertions exercise active-print allow/deny policy, multiline scripts, comments, whitespace, case handling, unsafe idle overrides and normal idle jogging.
+- Seven Node tests cover config parsing, fragmented serial acknowledgement, failure reporting, USB release and board identity mismatch before credential transmission.
+- The actual LVGL UI is compiled into WebAssembly. Thirteen screen renders are captured; browser checks cover initial active-print lock screen, drag-to-unlock and file pagination.
+- Firmware compile results and published binary hashes are recorded in the installer release metadata. A successful compile is not a physical hardware test.
+
+## Remaining limits
+
+- There is no atomic “check status and execute” operation across the HTTP requests. A print started by another client can race the preflight check. Klipper's own motion, thermal, homing and extrusion limits remain authoritative.
+- A network emergency stop is not a hardware interlock. It can wait for an in-flight HTTP request, or fail with Wi-Fi/server/power loss. Do not rely on a touchscreen as the only stop mechanism.
+- Idle custom macros and console commands can contain arbitrary printer-specific actions. The client cannot prove their safety. Even allowed command names can be overridden by a printer configuration.
+- Print start/cancel/pause/resume responses can be lost after execution. Mutations are never automatically retried; inspect actual printer state before trying again.
+- When printer readiness cannot be verified, normal commands, including restart commands, are blocked. Recover through your existing Klipper interface where needed.
+- Direct Moonraker support for queue, Spoolman, object exclusion and thumbnails is incomplete. The browser demo clearly labels simulated behavior; it does not establish backend support.
+- Hardware regression of dev11, actual printing, motion boundaries, extrusion and thermal behavior still require supervised tests on each printer/board. Prior Guition dev10 display/network validation does not cover these operations.
+
+Next hardware gate: first verify display, touch, connection loss/recovery and refusal of commands with a disconnected/paused test configuration. Only then perform supervised idle motion and thermal tests with known limits, followed by a small print. This release must remain labelled a preview until those checks are recorded.

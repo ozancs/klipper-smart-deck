@@ -1,0 +1,39 @@
+# Klipper SmartDeck — direct Moonraker edition
+
+Development work, separate from the existing desktop macro-deck firmware.
+
+**[Open the live USB installer](https://oznlab.com/klipper-smartdeck/install/)**
+
+- Wi-Fi STA + Moonraker HTTP API; no ESP-NOW or hub needed.
+- Network I/O runs on a background task; LVGL and touch remain responsive during HTTP waits.
+- Discovery reads actual Klipper object and macro names. Optional USB setup maps the chamber heater, auxiliary fan and light explicitly.
+- Files appear newest first, five per page (up to 200); labels use ellipsis while commands preserve full paths up to 511 bytes.
+- Macros open on favourites. Movement/preset/macro confirmation dialogs remain enabled.
+- Extrude/retract amounts: 1, 5, 10, 25, 50, 100 mm. Klipper's temperature and distance limits remain authoritative.
+- First boot calibrates touch with three samples and a fourth verification point. Settings → Touch repeats calibration.
+
+## Build
+
+Use a separate Arduino configuration with ESP32 core **3.3.2**, LVGL **9.5.0**, ArduinoJson **7.4.2** and TAMC_GT911. The desktop product continues using its own toolchain.
+
+```sh
+python tools/build_klipper.py JC8048W550 --output klipper/installer/firmware/JC8048W550
+python tools/build_klipper.py ESP32-8048S070C --output klipper/installer/firmware/ESP32-8048S070C
+node --test klipper/tests/*.test.mjs
+```
+
+Use `--arduino-cli` and `--config-file` for an isolated installation. Waveshare profiles use 8 MB flash; the other current build targets use 16 MB flash. All require octal PSRAM. JC8048W550 uses the QIO bootloader, matching the validated device; app-only flashing does not validate a factory installer bootloader. Do not flash a 16 MB image onto an 8 MB revision. The board label alone does not establish flash capacity.
+
+## Website publication
+
+The canonical product website is https://oznlab.com/klipper-smartdeck/. Its installer is under `/install/`, with per-board firmware provenance in `release.json` and image hashes in `SHA256SUMS.txt`. This project is maintained in `ozancs/Klipper-Smart-Deck`; the old desktop repository is not the release target. See the root README and SAFETY.md for current validation scope.
+
+## Validation status and limits
+
+The installer lists the ten SmartDeck hardware options. Eight RGB boards have build targets, including Guition, Sunton, Waveshare CH422G revisions and MaTouch HD. MaTouch UHD scales the logical 800×480 UI to native 1024×600 output. The two classic ESP32 SPI boards remain unavailable until their layout and driver ports are complete; a desktop profile is not a tested Klipper driver. JC8048W550 is marked **tested and working** specifically for display, touch, brightness and Moonraker connection; printer name and clock were also verified. This does not certify printer motion, printing, or other board models.
+
+Prior hardware observations: 7-inch hub firmware worked, with red colour accuracy unresolved. The 5-inch image breaking stopped after the dev7 RGB44 transport change, confirmed by the user.
+
+HTTP status polling runs every 500 ms. A command timeout is reported as an unknown result and is never automatically retried. Deep sleep is disabled while RGB DMA runs. Queue management, Spoolman and hub node controls are not enabled in this edition. Basic printing, temperature controls, jogging, macros and file metadata use Moonraker directly. No real motion, heating or printing is part of automated validation.
+
+Old firmware and its NVS namespace are preserved during an application-only development flash. The new namespace is `moon_deck`; existing local Wi-Fi and UI preferences (including Z direction and favourites) migrate once from `klvcfg`. Factory merged images erase saved settings; back up before changing firmware families.
