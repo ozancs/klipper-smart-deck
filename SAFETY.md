@@ -27,7 +27,11 @@ Review scope: UI actions, command translation, queued HTTP delivery, connection/
 - Idle custom macros and console commands can contain arbitrary printer-specific actions. The client cannot prove their safety. Even allowed command names can be overridden by a printer configuration.
 - Print start/cancel/pause/resume responses can be lost after execution. Mutations are never automatically retried; inspect actual printer state before trying again.
 - When printer readiness cannot be verified, normal commands, including restart commands, are blocked. Recover through your existing Klipper interface where needed.
-- Direct Moonraker support for queue, Spoolman, object exclusion and thumbnails is incomplete. The browser demo clearly labels simulated behavior; it does not establish backend support.
+- Direct Moonraker support for queue, Spoolman and object exclusion is incomplete. The browser demo clearly labels simulated behavior; it does not establish backend support.
 - Hardware regression of dev11, actual printing, motion boundaries, extrusion and thermal behavior still require supervised tests on each printer/board. Prior Guition dev10 display/network validation does not cover these operations.
 
 Next hardware gate: first verify display, touch, connection loss/recovery and refusal of commands with a disconnected/paused test configuration. Only then perform supervised idle motion and thermal tests with known limits, followed by a small print. This release must remain labelled a preview until those checks are recorded.
+
+## dev12 thumbnail update
+
+Current-file thumbnails are fetched with read-only metadata/file requests on the network task. PNG input is limited to 512 KiB and 512×512 pixels; decoding uses the standard heap, separate from LVGL. Only the UI task copies the completed RGB565 image into LVGL. Filename and connection-generation checks discard obsolete frames. Requests run behind commands and status polling, one HTTP step per worker iteration, with at most three attempts. Missing/unsupported images retain the placeholder. Physical thumbnail display validation is pending; prior command safety limits still apply.

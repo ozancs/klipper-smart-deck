@@ -12,6 +12,7 @@ jobs:
           node-version: 22
       - run: node --test klipper/tests/*.test.mjs
       - run: cc klipper/tests/command_guard.c -Iklipper/KLIPPER_ESP32_SCREEN -o /tmp/guard && /tmp/guard
+      - run: g++ -std=c++11 klipper/tests/thumbnail.cpp klipper/KLIPPER_ESP32_SCREEN/src/thumbnail/thumbnail.cpp klipper/KLIPPER_ESP32_SCREEN/src/thumbnail/lodepng.cpp -o /tmp/thumbnail && /tmp/thumbnail
   firmware:
     runs-on: ubuntu-latest
     strategy:

@@ -5,11 +5,16 @@
 #include <ArduinoJson.h>
 #include <freertos/queue.h>
 #include <atomic>
+#include <algorithm>
+#include <limits.h>
 #include <esp_wifi.h>
 #include "command_guard.h"
+#include "src/thumbnail/thumbnail.h"
 
 // Only the network task touches HTTPClient. LVGL remains on the UI task.
-struct MoonMessage { char *text; char kind[20]; };
+struct MoonMessage { char *text; char kind[20]; uint32_t generation; };
+struct MoonThumbnail { char filename[512]; uint8_t pixels[96*96*2]; };
+static void moon_ui_thumbnail(const MoonThumbnail *);
 static QueueHandle_t moon_in, moon_out;
 static std::atomic<bool> moon_online{false};
 static std::atomic<int> moon_wifi_reason{0};
@@ -53,6 +58,7 @@ static void moon_worker(void *) {
   bool discovered=false,scanning=false,scan_pending=false,connect_pending=false;
   uint32_t scan_at=0;
   int last_wifi=-1;
+  String thumb_file,thumb_path;unsigned thumb_stage=0,thumb_attempts=0;uint32_t thumb_retry=0;
   WiFi.setAutoReconnect(false); // One worker owns retries and scans.
   WiFi.onEvent([](WiFiEvent_t,WiFiEventInfo_t info){
     moon_wifi_reason=info.wifi_sta_disconnected.reason;
@@ -93,6 +99,7 @@ static void moon_worker(void *) {
         ssid=cfg["ssid"].as<String>();pass=cfg["password"].as<String>();
         host=cfg["host"].as<String>();api=cfg["apiKey"].as<String>();port=cfg["port"]|7125;
         ++moon_generation;moon_ready=false;moon_status_at=0;
+        thumb_file="";thumb_path="";thumb_stage=0;thumb_attempts=0;
         discovered=false;moon_online=false;connect_at=millis();discover_at=0;clock_poll=millis()-60000;
         if(scanning||scan_pending){esp_wifi_scan_stop();finish_scan(nullptr);emit("networks","{\"networks\":[]}");}
         WiFi.setAutoReconnect(false);WiFi.disconnect(false);
@@ -184,6 +191,7 @@ static void moon_worker(void *) {
       if(code!=200 || deserializeJson(d,answer) || !d["result"]["objects"].is<JsonArray>()) {
         moon_online=false;emit("connection",code==401?"Moonraker: API key required":"Waiting for Moonraker / Klipper");continue;
       }
+      thumb_file="";thumb_path="";thumb_stage=0;
       emit("objects",answer);
       JsonDocument q;JsonObject objects=q["objects"].to<JsonObject>();
       for(JsonVariant v:d["result"]["objects"].as<JsonArray>()) {
@@ -211,9 +219,43 @@ static void moon_worker(void *) {
           moon_print_busy=print=="printing"||print=="paused"||print=="unknown";
           moon_ready=String(state["webhooks"]["state"]|"")=="ready";
           moon_status_at=millis();moon_online=true;emit("status",answer);
+          String file=state["print_stats"]["filename"]|"";
+          if(file!=thumb_file){thumb_file=file;thumb_path="";thumb_stage=file.length()&&file.length()<512?1:0;thumb_attempts=0;thumb_retry=millis();}
         } else {moon_online=false;moon_ready=false;moon_status_at=0;emit("connection","Invalid printer status; commands disabled");}
       }
       else {moon_ready=false;moon_status_at=0;moon_online=false;discovered=false;emit("connection","Moonraker disconnected; reconnecting");}
+    }
+    // At most one thumbnail HTTP step per iteration. Commands and status polling
+    // run first. PNG decoding uses the standard heap, never LVGL's UI allocator.
+    if(discovered && moon_online && thumb_stage && !moon_estop_pending && uxQueueMessagesWaiting(moon_in)==0 && (int32_t)(millis()-thumb_retry)>=0) {
+      const uint32_t generation=moon_generation.load();bool ok=false;
+      if(thumb_stage==1){
+        String answer;JsonDocument metadata;
+        if(request("GET","/server/files/metadata?filename="+moon_encode(thumb_file),"",answer)==200 && !deserializeJson(metadata,answer)){
+          unsigned best=UINT_MAX;String chosen;
+          for(JsonObject t:metadata["result"]["thumbnails"].as<JsonArray>()){
+            unsigned w=t["width"]|0u,h=t["height"]|0u,bytes=t["size"]|0u;
+            if(!w||!h||w>512||h>512||bytes>512*1024)continue;
+            auto path=deck_thumbnail_path(thumb_file.c_str(),t["relative_path"]|"");if(path.empty())continue;
+            unsigned short_side=std::min(w,h),score=short_side>=96?short_side-96:1000+96-short_side;
+            if(score<best){best=score;chosen=path.c_str();}
+          }
+          thumb_path=chosen;thumb_stage=chosen.length()?2:0;ok=true;
+        }
+      }else{
+        String png;
+        if(request("GET",thumb_path,"",png)==200 && !moon_estop_pending && generation==moon_generation.load()){
+          MoonThumbnail *frame=(MoonThumbnail*)malloc(sizeof(MoonThumbnail));
+          if(frame){
+            strlcpy(frame->filename,thumb_file.c_str(),sizeof(frame->filename));
+            if(deck_thumbnail_decode((const uint8_t*)png.c_str(),png.length(),frame->pixels)){
+              MoonMessage image={};strlcpy(image.kind,"thumbnail",sizeof(image.kind));image.text=(char*)frame;image.generation=generation;
+              if(xQueueSend(moon_out,&image,0)==pdTRUE){frame=nullptr;ok=true;thumb_stage=0;}
+            }free(frame);
+          }
+        }
+      }
+      if(!ok){if(++thumb_attempts>=3){thumb_stage=0;Serial.println("[moon] thumbnail unavailable after 3 attempts");}else thumb_retry=millis()+10000;}
     }
     if(discovered && millis()-clock_poll>=60000){clock_poll=millis();String answer;
       if(request("GET","/machine/proc_stats","",answer)==200)emit("clock",answer);
@@ -233,5 +275,9 @@ static void moon_start(const String &config) {
 }
 static void moon_service() {
   MoonMessage m;int budget=4;
-  while(budget-- && xQueueReceive(moon_out,&m,0)==pdTRUE){moon_ui_event(m.kind,m.text);free(m.text);}
+  while(budget-- && xQueueReceive(moon_out,&m,0)==pdTRUE){
+    if(!strcmp(m.kind,"thumbnail")){if(m.generation==moon_generation.load())moon_ui_thumbnail((MoonThumbnail*)m.text);}
+    else moon_ui_event(m.kind,m.text);
+    free(m.text);
+  }
 }

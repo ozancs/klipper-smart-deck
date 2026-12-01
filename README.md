@@ -20,9 +20,10 @@ The demo runs the **same LVGL interface source as the firmware**, compiled to We
 - Homing, maintenance, presets and macros use confirmation dialogs.
 - Touch calibration on first boot, themes, brightness and a print-aware lock screen.
 - Background network I/O keeps HTTP waits off the UI task.
+- Downloads the current G-code PNG thumbnail from Moonraker and fits it to the dashboard preview. PNGs up to 512×512 and 512 KiB are supported.
 - USB setup separates **flash firmware** from **save connection settings**. Config files are parsed locally; they do not supply your Wi-Fi password or Moonraker address automatically.
 
-This is **development firmware**, not a production-certified printer controller. Read [SAFETY.md](SAFETY.md) for protections, verified tests and remaining limits. Real motion and printing have not been validated. Some inherited screens (queue, Spoolman, object exclusion, thumbnails) remain interface previews without complete direct-Moonraker transport support.
+This is **development firmware**, not a production-certified printer controller. Read [SAFETY.md](SAFETY.md) for protections, verified tests and remaining limits. Real motion and printing have not been validated. Some inherited screens (queue, Spoolman, object exclusion) remain interface previews without complete direct-Moonraker transport support.
 
 ## Install
 
