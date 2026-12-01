@@ -1,0 +1,38 @@
+@font-face{font-family:Onest;src:url("../assets/onest.woff2");font-weight:100 900;font-display:swap}
+:root{--bar-h:64px;--gut:clamp(12px,3.4vw,48px);--sans:Onest,system-ui,sans-serif;--bd:#2a2c30;--bd-2:#373a40;--mu:#9b9ea5;--tx:#e8e6e1;--s2:#202226;--acc:#e8a948;--acc-ink:#1a0f02}
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--bar-h);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 var(--gut);
+  background: rgb(13 14 17 / 0.78);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--bd);
+  font: 600 0.875rem/1 var(--sans);
+}
+.bar a, .bar span { white-space: nowrap; text-decoration: none; }
+.bar .brand { font: 800 1.35rem/1 var(--sans); letter-spacing: -0.03em; margin-right: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 6px; border-radius: 999px; }
+.pill img { width: 28px; height: 28px; border-radius: 8px; }
+.bar .cur { background: var(--acc); color: var(--acc-ink); }
+.bar .other { border: 1px solid var(--bd-2); color: var(--mu); transition: border-color 0.25s var(--ease), color 0.25s var(--ease), background-color 0.25s var(--ease); }
+.bar .other img { opacity: 0.85; }
+.bar .other:hover { color: var(--tx); border-color: var(--mu); background: var(--s2); }
+.bar .meta { margin-left: auto; color: var(--mu); font: 500 0.8125rem/1 var(--mono); }
+.bar .meta + .meta { margin-left: 18px; }
+.bar .prods { display: flex; gap: 8px; }
+@media (max-width: 860px) { .bar .meta { display: none; } }
+@media (max-width: 640px) { .bar .other .lbl { display: none; } .bar .other.pill { padding: 0 6px; } }
+@media (max-width: 440px) {
+  .bar { gap: 6px; }
+  .bar .brand { font-size: 1.15rem; margin-right: 2px; }
+  .pill { padding: 0 12px 0 5px; gap: 7px; font-size: 0.8125rem; }
+  .pill img { width: 26px; height: 26px; }
+}
+
+
+header.bar{justify-content:flex-start;border-color:var(--bd);font-family:var(--sans)}.bar .pill{border-radius:10px}.bar .prods{min-width:0;overflow-x:auto;padding:4px 0}.bar .pill{flex-shrink:0}.bar img{display:block}@media(max-width:600px){header.bar{flex-wrap:nowrap}.bar .cur .lbl{display:none}.bar .pill{padding:0 6px}.bar .prods{gap:5px}}
+.bar .cur img{filter:brightness(0);opacity:.85}
+
+.bar img[src$="logo.svg"][src*="klipper-smartdeck"],.bar .cur img[src$="/logo.svg"]{filter:none;opacity:1;background:#25272b;border-radius:8px;padding:4px;box-sizing:border-box}
