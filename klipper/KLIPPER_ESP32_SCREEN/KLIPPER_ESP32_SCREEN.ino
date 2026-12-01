@@ -24,7 +24,7 @@ static uint16_t screen_off_idx=3;
 static bool saver_enabled=true;
 static uint32_t brightness_save_at=0;
 #include "touch_calibration.h"
-static void set_backlight(int pct) {deck_backlight_write(first_frame?(pct<=0?0:map(constrain(pct,1,100),1,100,30,255)):0);}
+static void set_backlight(int pct) {deck_backlight_write((first_frame&&!ota_flash_window)?(pct<=0?0:map(constrain(pct,1,100),1,100,30,255)):0);}
 static String connection_json(){JsonDocument d;d["ssid"]=cfg_ssid;d["password"]=cfg_password;d["host"]=cfg_host;d["port"]=cfg_port;d["apiKey"]=cfg_api;String s;serializeJson(d,s);return s;}
 bool deck_input_press_after(uint32_t when){return (int32_t)(deck_touch_press_at-when)>0;}
 void deck_gcode(const char *g){moon_gcode(g);}
@@ -141,6 +141,8 @@ void setup(){
   moon_start(connection_json());ota_start();Serial.printf("[boot] Klipper SmartDeck %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
 }
 void loop(){
+  if(ota_flash_window&&!ota_flash_ack){set_backlight(0);ota_flash_ack=true;}
+  if(!ota_flash_window&&ota_flash_ack){deck_rgb_restart();lv_refr_now(disp);ota_flash_ack=false;set_backlight(cfg_brightness);}
   lv_timer_handler();touch_calibration_update();moon_service();ota_service();moon_clock_tick();deck_rgb_stats();
   if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);deck_rgb_restart();}
 

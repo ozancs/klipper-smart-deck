@@ -10,6 +10,7 @@ static const char *ota_site="https://oznlab.com/klipper-smartdeck/install/";
 struct DeckOtaEvent {bool available,supported,busy;int progress;char version[48],message[192];};
 static QueueHandle_t ota_events;
 static std::atomic<int> ota_action{0};
+static std::atomic<bool> ota_flash_window{false},ota_flash_ack{false};
 static void ota_emit(DeckOtaEvent &e,const char *message,bool busy=false,int progress=-1){
  if(progress<0||progress%10==0)Serial.printf("[ota] %s progress=%d version=%s\n",message,progress,e.version);
  strlcpy(e.message,message,sizeof(e.message));e.busy=busy;e.progress=progress;xQueueOverwrite(ota_events,&e);
@@ -42,32 +43,50 @@ static void ota_worker(void*){
     ota_emit(event,"Update information is invalid for this screen.");continue;
    }
    build=next;bytes=size;sha=hash;path=base+file;strlcpy(event.version,version.c_str(),sizeof(event.version));event.available=true;
-   ota_emit(event,event.supported?"A new version is available. Settings are kept. The screen will restart.":"USB update required. On your computer, go to:\noznlab.com/klipper-smartdeck/install/\nChoose your display and install the update.");continue;
+   ota_emit(event,event.supported?"A new version is available. Settings are kept. The screen briefly goes dark during installation, then restarts.":"USB update required. On your computer, go to:\noznlab.com/klipper-smartdeck/install/\nChoose your display and install the update.");continue;
   }
   if(!event.available||!event.supported){ota_emit(event,"Use the USB installer:\noznlab.com/klipper-smartdeck/install/");continue;}
   if(!ota_idle()){ota_emit(event,"Wait until the printer is idle and Moonraker is connected, then try again.");continue;}
   moon_updating=true;const uint32_t generation=++moon_generation;
   ota_emit(event,"Downloading update. Keep the screen powered.",true,0);
   bool ok=false;esp_ota_handle_t handle=0;bool started=false;
+  // RGB scanout cannot remain reliable while the same flash bus is being written.
+  // Download and verify in PSRAM first; hide only the short installation phase.
+  uint8_t *download=(uint8_t*)heap_caps_malloc(bytes,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  if(!download){moon_updating=false;ota_emit(event,"Not enough memory for OTA. Use the USB installer:\noznlab.com/klipper-smartdeck/install/");continue;}
   NetworkClientSecure tls;tls.setCACert(ota_ca);tls.setHandshakeTimeout(8);HTTPClient http;http.setConnectTimeout(5000);http.setTimeout(5000);http.setReuse(false);
   mbedtls_sha256_context hash;mbedtls_sha256_init(&hash);mbedtls_sha256_starts(&hash,0);
-  if(http.begin(tls,path)&&http.GET()==200&&http.getSize()==(int)bytes&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending&&esp_ota_begin(target,bytes,&handle)==ESP_OK){
-   started=true;auto *stream=http.getStreamPtr();uint8_t block[2048];size_t received=0;uint32_t last_data=millis();int previous=-1;
+  size_t received=0;uint8_t block[2048];char hex[65]={};
+  if(http.begin(tls,path)&&http.GET()==200&&http.getSize()==(int)bytes){
+   auto *stream=http.getStreamPtr();uint32_t last_data=millis();int previous=-1;
    while(received<bytes&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending){
     int available=stream->available();if(!available){if(!http.connected()||millis()-last_data>5000)break;vTaskDelay(pdMS_TO_TICKS(5));continue;}
     size_t count=std::min((size_t)available,std::min(sizeof(block),bytes-received));int got=stream->read(block,count);if(got<=0)break;
-    if(esp_ota_write(handle,block,got)!=ESP_OK)break;
-    mbedtls_sha256_update(&hash,block,got);received+=got;last_data=millis();int pct=received*100/bytes;
+    memcpy(download+received,block,got);mbedtls_sha256_update(&hash,block,got);received+=got;last_data=millis();int pct=received*100/bytes;
     if(pct!=previous){previous=pct;ota_emit(event,"Downloading update. Keep the screen powered.",true,pct);}vTaskDelay(pdMS_TO_TICKS(1));
    }
-   uint8_t digest[32];char hex[65];mbedtls_sha256_finish(&hash,digest);for(int i=0;i<32;i++)snprintf(hex+2*i,3,"%02x",digest[i]);
-   if(received==bytes&&sha==hex&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending){
-    esp_err_t ended=esp_ota_end(handle);started=false;
-    if(ended==ESP_OK&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending)ok=esp_ota_set_boot_partition(target)==ESP_OK;
+   uint8_t digest[32];mbedtls_sha256_finish(&hash,digest);for(int i=0;i<32;i++)snprintf(hex+2*i,3,"%02x",digest[i]);
+  }
+  mbedtls_sha256_free(&hash);http.end();
+  if(received==bytes&&sha==hex&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending){
+   ota_emit(event,"Download verified. Installing... The screen will briefly go dark.",true,100);
+   vTaskDelay(pdMS_TO_TICKS(700));ota_flash_ack=false;ota_flash_window=true;uint32_t wait_at=millis();
+   while(!ota_flash_ack&&millis()-wait_at<1500)vTaskDelay(pdMS_TO_TICKS(5));
+   if(ota_flash_ack&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending&&esp_ota_begin(target,OTA_WITH_SEQUENTIAL_WRITES,&handle)==ESP_OK){
+    started=true;size_t written=0;
+    while(written<bytes&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending){
+     size_t n=std::min(sizeof(block),bytes-written);memcpy(block,download+written,n);
+     if(esp_ota_write(handle,block,n)!=ESP_OK)break;written+=n;vTaskDelay(pdMS_TO_TICKS(1));
+    }
+    if(written==bytes&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending){
+     esp_err_t ended=esp_ota_end(handle);started=false;
+     if(ended==ESP_OK&&ota_idle()&&generation==moon_generation.load()&&!moon_estop_pending)ok=esp_ota_set_boot_partition(target)==ESP_OK;
+    }
    }
   }
-  if(started)esp_ota_abort(handle);mbedtls_sha256_free(&hash);http.end();
+  if(started)esp_ota_abort(handle);free(download);
   if(ok){ota_emit(event,"Update verified. Restarting screen...",true,100);vTaskDelay(pdMS_TO_TICKS(1000));ESP.restart();}
+  ota_flash_window=false;
   moon_updating=false;ota_emit(event,"Update stopped or verification failed. Current firmware and settings are unchanged. Try again when idle.");
  }
 }
