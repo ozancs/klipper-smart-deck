@@ -125,7 +125,7 @@ static bool moon_gcode(String g) {
   if(!moon_online || !moon_ready || !moon_status_at || millis()-moon_status_at.load()>2000)blocked="Printer status unavailable or stale; command not sent";
   if(blocked){moon_send_queue(moon_out,"error",blocked);return false;}
   String path="/printer/gcode/script";JsonDocument body;
-  
+
   if(g=="SHUTDOWN_MACHINE")return moon_job("command","POST","/machine/shutdown");
   if(g=="REBOOT_MACHINE")return moon_job("command","POST","/machine/reboot");
   if(g.startsWith("DECK_LIGHT ")) {

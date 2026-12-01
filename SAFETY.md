@@ -17,7 +17,7 @@ Review scope: UI actions, command translation, queued HTTP delivery, connection/
 
 - 32 assertions exercise active-print allow/deny policy, multiline scripts, comments, whitespace, case handling, unsafe idle overrides and normal idle jogging.
 - Seven Node tests cover config parsing, fragmented serial acknowledgement, failure reporting, USB release and board identity mismatch before credential transmission.
-- The actual LVGL UI is compiled into WebAssembly. Thirteen screen renders are captured; browser checks cover initial active-print lock screen, drag-to-unlock and file pagination.
+- The actual LVGL UI is compiled into WebAssembly. Thirteen screen renders are captured; seven real-LVGL pointer assertions verify rendering, short/full unlock drags, Home All confirmation, cancellation, pagination and reset. Browser checks cover the live initial active-print lock screen, drag-to-unlock and file pagination.
 - Firmware compile results and published binary hashes are recorded in the installer release metadata. A successful compile is not a physical hardware test.
 
 ## Remaining limits

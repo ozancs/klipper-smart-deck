@@ -4,3 +4,6 @@ klipper/installer/firmware/
 .build/
 node_modules/
 __pycache__/
+
+web/install/firmware/
+output/

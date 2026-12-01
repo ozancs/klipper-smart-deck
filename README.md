@@ -79,6 +79,7 @@ For the real-UI demo, install **Emscripten 4.0.20** and supply an LVGL 9.5.0 che
 ```sh
 python tools/build_demo.py --lvgl /path/to/lvgl --emcc emcc
 python -m http.server 8768 --directory web
+node tools/test_demo.cjs
 node tools/capture_demo.cjs
 ```
 

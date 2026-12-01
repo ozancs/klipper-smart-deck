@@ -1,0 +1,18 @@
+// Exercise real LVGL pointer events in the isolated WASM build.
+const assert=require('node:assert/strict');
+const rgb=new Uint8Array(800*480*3);let paints=0;
+global.document={getElementById(){return {getContext(){return {createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h};},putImageData(d,x,y){paints++;for(let j=0;j<d.height;j++)for(let i=0;i<d.width;i++){let s=(j*d.width+i)*4,t=((j+y)*800+x+i)*3;rgb[t]=d.data[s];rgb[t+1]=d.data[s+1];rgb[t+2]=d.data[s+2];}}};}};}};
+const m=require('../web/demo/deck.js'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pixel=(x,y)=>[...rgb.slice((y*800+x)*3,(y*800+x)*3+3)];
+async function click(x,y){m._demo_pointer(x,y,1);await wait(70);m._demo_pointer(x,y,0);await wait(150);}
+async function drag(to){m._demo_pointer(294,426,1);await wait(70);for(let x=304;x<=to;x+=10){m._demo_pointer(x,426,1);await wait(20);}m._demo_pointer(to,426,0);await wait(500);}
+(async()=>{
+ await wait(1200);assert(paints>0,'UI renders');const locked=pixel(80,450);
+ await drag(354);assert.deepEqual(pixel(80,450),locked,'Short drag stays locked');
+ await drag(514);assert.notDeepEqual(pixel(80,450),locked,'Full drag unlocks');
+ await click(175,455);await click(418,158);let yes=pixel(240,285);assert(yes[0]>150&&yes[1]<90,'Home All opens a confirmation, not an immediate action');
+ await click(500,285);assert(pixel(240,285)[0]<150,'No dismisses confirmation');
+ await click(515,455);const first=Buffer.from(rgb);await click(475,80);assert.notDeepEqual(Buffer.from(rgb),first,'Files pagination changes rendered content');
+ m._demo_reset();await wait(500);assert.deepEqual(pixel(80,450),locked,'Restart returns to lock screen');
+ console.log('7 real-LVGL interaction assertions passed; no printer transport linked.');process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1);});
