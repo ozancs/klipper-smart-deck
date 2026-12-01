@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klipper SmartDeck · USB setup</title>
-<link rel="stylesheet" href="style.css?v=setup-5">
+<link rel="stylesheet" href="style.css?v=setup-6">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script><link rel="stylesheet" href="navigation.css?v=2"></head>
 <body><header class="bar"><a class="brand" href="/">oznlab</a><nav class="prods" aria-label="oznlab products"><a aria-label="PA Sensei" class="other pill" href="/pa-sensei/"><img src="../assets/pa-sensei-logo.svg" alt="" width="28" height="28"><span class="lbl">PA Sensei</span></a><a aria-label="Voyager UI" class="other pill" href="/voyager/"><img src="../assets/voyager-logo.svg" alt="" width="28" height="28"><span class="lbl">Voyager UI</span></a><a aria-label="Klipper SmartDeck" class="cur pill" href="/klipper-smartdeck/" aria-current="page"><img src="../assets/logo.svg" alt="" width="28" height="28"><span class="lbl">Klipper SmartDeck</span></a><a aria-label="Phoenix" class="other pill" href="/phoenix/"><img src="../assets/phoenix-logo.svg" alt="" width="28" height="28"><span class="lbl">Phoenix</span></a><a aria-label="Lightspeed" class="other pill" href="/lightspeed/"><img src="../assets/lightspeed-logo.svg" alt="" width="28" height="28"><span class="lbl">Lightspeed</span></a></nav></header><main>
 <div class="introduction"><h2>Set up your display</h2><p>Install the firmware, then save your Wi-Fi and printer settings.</p></div>
@@ -24,10 +24,10 @@
 <label class="drop" id="drop">Drop .cfg files here or choose files<input id="configs" type="file" accept=".cfg,.conf" multiple></label><p id="import-status" role="status" class="hint"></p>
 <div class="mappings"><label>Chamber heater<select name="chamber" id="chamber"><option value="">Automatic discovery</option></select></label><label>Auxiliary fan<select name="aux" id="aux"><option value="">Automatic discovery</option></select></label><label>Case light<select name="light" id="light"><option value="">Automatic discovery</option></select></label></div></details>
 </div><div class="stage-action"><button id="save" disabled>Choose port &amp; save settings</button><p class="hint">Saves Wi-Fi and Moonraker settings to the display. Does not flash firmware.</p><p id="setup-status" role="status" aria-live="polite" class="hint"></p></div></form>
-</section></div>
-<aside class="finish"><h3>On the display</h3><p>Touch and release each orange target to calibrate. Once your settings are saved, the display connects to Wi-Fi and Moonraker.</p></aside>
+</section><aside class="finish"><h3>On the display</h3><p>Touch and release each orange target to calibrate. Once your settings are saved, the display connects to Wi-Fi and Moonraker.</p></aside></div>
 
-</main><footer class="foot">
+
+<nav class="page-actions" aria-label="Installer navigation"><a class="go-back" href="../"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Go back</a><a class="github-link" href="https://github.com/ozancs/klipper-smart-deck"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>GitHub</a></nav></main><footer class="foot">
   <a class="brand" href="/">oznlab</a>
   <span>© <span data-year>2026</span> oznlab</span>
   <nav aria-label="Elsewhere">
