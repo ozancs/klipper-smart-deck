@@ -42,7 +42,7 @@ Firmware checks a fixed oznlab HTTPS endpoint using ISRG X1/X2 trust roots and v
 
 An independent OTA task leaves Moonraker polling and UI running. Installation requires a fresh idle printer status throughout transfer; writes from the screen are blocked while updating, while E-stop remains available and aborts OTA through the connection generation. There remains a small race between the final idle check and reboot; a screen reboot does not stop or start the printer. The first release requires USB installation. Single-slot boards get a USB installer popup.
 
-Arduino automatic early OTA confirmation is deferred until the application has run its UI for 30 seconds. This does not prove every peripheral or printer function works. Physical update/interruption/rollback validation remains pending; no print, motion or heating is initiated for testing.
+Arduino automatic early OTA confirmation is deferred until the application has run its UI for 30 seconds. This does not prove every peripheral or printer function works. A physical dev13 to dev14 update completed on Guition JC8048W550, retained Wi-Fi/calibration settings, and reached a valid boot state. Interruption and rollback tests remain pending; no print, motion or heating is initiated for testing.
 
 ## Download/display correction (dev15+)
 
