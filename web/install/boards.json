@@ -3,7 +3,7 @@
     "id": "JC8048W550",
     "name": "Guition JC8048W550 \u00b7 5 inch \u00b7 16 MB",
     "build": true,
-    "status": "Display, touch and brightness tested; Wi-Fi, Moonraker and OTA update verified. Revised download display pending physical verification. Printer motion and real printing untested."
+    "status": "dev20 UI reviewed on Guition; app-only USB boot, Wi-Fi and Moonraker verified. Factory install and dev20 OTA path not physically retested. Printer motion and real printing untested."
   },
   {
     "id": "ESP32-8048S070C",

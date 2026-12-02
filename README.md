@@ -35,7 +35,7 @@ No printer name is hardcoded. Component discovery follows the server; ambiguous 
 
 ## Firmware updates
 
-dev13 and newer add update checks over HTTPS after Wi-Fi connects and every six hours. A badge beside the printer status opens the update popup. Settings → Wi-Fi → Updates checks manually. Updates are installed only after tapping Update, with a fresh idle Moonraker status; an active/paused print, connection loss or emergency stop prevents or aborts installation. Wi-Fi and calibration settings are preserved.
+dev13 and newer add update checks over HTTPS after Wi-Fi connects and every six hours. A badge beside the printer status opens the update popup. Settings → Updates checks manually. Updates are installed only after tapping Update, with a fresh idle Moonraker status; an active/paused print, connection loss or emergency stop prevents or aborts installation. Wi-Fi and calibration settings are preserved.
 
 Guition and the other 16 MB dual-slot profiles support OTA. Existing Waveshare profiles use USB updates; their popup shows the installer URL. Devices running dev12 or earlier need one USB update to the current release first. Downloads are buffered and verified in PSRAM. The screen intentionally goes dark only while installing to flash, then restarts; this avoids showing corrupted RGB frames. The new firmware is marked valid after its display/UI runs for 30 seconds. A physical dev13 to dev14 OTA update and retained settings were verified on Guition JC8048W550. The revised download display and recovery after an interrupted installation still need physical validation.
 
@@ -43,7 +43,7 @@ Guition and the other 16 MB dual-slot profiles support OTA. Existing Waveshare p
 
 | Board | Status |
 | --- | --- |
-| Guition JC8048W550, 5″, 16 MB | Display, touch, brightness, Wi-Fi scanning/reconnection and Moonraker tested on dev10. dev11 safety changes are compile/test validated; physical regression pending. |
+| Guition JC8048W550, 5″, 16 MB | dev20 layout reviewed on device; app-only USB boot, Wi-Fi and Moonraker verified. Factory install and dev20 OTA path not physically retested. |
 | ESP32-8048S070C, 7″, 16 MB | Previously working with hub firmware. This Moonraker version and colour accuracy need hardware validation. |
 | ESP32-8048S043C / ESP32-8048S050C | Experimental profiles; hardware untested. |
 | Waveshare ESP32-S3-Touch-LCD-4.3 / 7 | Experimental original CH422G revision, 8 MB; hardware untested. |
