@@ -2865,8 +2865,10 @@ static void build_move(void) {
     mk_btn(tools,14,104,181,44,LV_SYMBOL_HOME " Home all",BK_DEF,&lv_font_montserrat_14,cb_home,NULL);
     mk_btn(tools,205,104,181,44,"Motors off",BK_DEF,&lv_font_montserrat_14,cb_moff,NULL);
     lv_obj_t *zb=mk_btn(tools,14,190,372,40,NULL,BK_DEF,NULL,bs_open_cb,NULL);
-    T(zb,12,12,&lv_font_montserrat_12,C(muted),"Z offset");
-    m_zoff_lbl=TR(zb,110,10,246,&lv_font_montserrat_14,C(ink),"");lbl_fmt(m_zoff_lbl,"%+.3f",(double)M.zoff_um/1000);
+    deck_style_bg_color(zb,C(sel),0);deck_style_border_color(zb,C(accent),0);
+    T(zb,12,11,&lv_font_montserrat_14,C(accent),"Babystep / Z offset");
+    T(zb,344,11,&lv_font_montserrat_14,C(accent),LV_SYMBOL_RIGHT);
+    m_zoff_lbl=TR(zb,205,10,122,&lv_font_montserrat_14,C(ink),"");lbl_fmt(m_zoff_lbl,"%+.3f",(double)M.zoff_um/1000);
     lv_obj_t *eb=mk_box(pg,18,274,764,88,false);
     T(eb,12,16,&lv_font_montserrat_12,C(ink),"Extruder");T(eb,12,38,&lv_font_montserrat_12,C(muted),"Distance");
     const char *amounts[]={"1","5","10","25","50","100","150"};
@@ -4936,11 +4938,11 @@ static void cb_goto_cal(lv_event_t *e) { (void)e;show_page(PG_CAL); }
 static void cb_approval(lv_event_t *e) { ask_approval=lv_obj_has_state(lv_event_get_target(e),LV_STATE_CHECKED);deck_approval(ask_approval); }
 void ui_approval_pref(int enabled) { ask_approval=enabled!=0; }
 LV_FONT_DECLARE(deck_bold_16);
-static lv_obj_t *setting_panels[5],*setting_tabs[5];
+static lv_obj_t *setting_panels[8],*setting_tabs[8];
 static int settings_tab=0;
 static void cb_setting_tab(lv_event_t *e) {
     settings_tab=(int)(intptr_t)lv_event_get_user_data(e);
-    for(int i=0;i<5;i++){if(i==settings_tab)lv_obj_remove_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);deck_style_text_color(lv_obj_get_child(setting_tabs[i],0),i==settings_tab?C(accent):C(muted),0);}
+    for(int i=0;i<8;i++){if(i==settings_tab)lv_obj_remove_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);deck_style_text_color(lv_obj_get_child(setting_tabs[i],0),i==settings_tab?C(accent):C(muted),0);}
 }
 static void cb_dashboard(lv_event_t *e) {
     unsigned bit=1u<<(unsigned)(uintptr_t)lv_event_get_user_data(e);
@@ -4949,10 +4951,11 @@ static void cb_dashboard(lv_event_t *e) {
 }
 static void build_settings(void) {
     dd_n=0;dd_modal_close();lv_obj_t *pg=mk_page();pages[PG_SET]=pg;
-    const char *tabs[]={"Display","Dashboard","Touch","Connection","System"};
-    const char *icons[]={LV_SYMBOL_EYE_OPEN,LV_SYMBOL_HOME,LV_SYMBOL_EDIT,LV_SYMBOL_WIFI,LV_SYMBOL_SETTINGS};
-    for(int i=0;i<5;i++){
-      setting_tabs[i]=mk_btn(pg,18,15+i*50,155,44,tabs[i],BK_DEF,&deck_bold_16,cb_setting_tab,(void *)(intptr_t)i);
+    const char *tabs[]={"Display","Dashboard","Touch","Connection","Klipper","Updates","Console","Diagnostics"};
+    const char *icons[]={LV_SYMBOL_EYE_OPEN,LV_SYMBOL_HOME,LV_SYMBOL_EDIT,LV_SYMBOL_WIFI,LV_SYMBOL_SETTINGS,LV_SYMBOL_DOWNLOAD,LV_SYMBOL_KEYBOARD,LV_SYMBOL_LIST};
+    const lv_event_cb_t callbacks[]={cb_setting_tab,cb_setting_tab,cb_setting_tab,cb_goto_wifi,cb_setting_tab,ota_open,cb_goto_console,cb_goto_diag};
+    for(int i=0;i<8;i++){
+      setting_tabs[i]=mk_btn(pg,18,15+i*44,155,40,tabs[i],BK_DEF,&deck_bold_16,callbacks[i],(void *)(intptr_t)i);
       lv_obj_set_style_text_font(lv_obj_get_child(setting_tabs[i],0),&deck_bold_16,0);
       lv_obj_align(lv_obj_get_child(setting_tabs[i],0),LV_ALIGN_LEFT_MID,36,0);lv_obj_set_style_border_width(setting_tabs[i],0,0);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);deck_style_text_color(lv_obj_get_child(setting_tabs[i],0),i==settings_tab?C(accent):C(muted),0);
       lv_obj_t *icon=mk_label(setting_tabs[i],&lv_font_montserrat_16,C(muted),icons[i]);lv_obj_align(icon,LV_ALIGN_LEFT_MID,12,0);
@@ -4972,13 +4975,11 @@ static void build_settings(void) {
     card=setting_panels[2];Tk(card,12,20,"Touch calibration");mk_btn(card,362,8,210,44,"Calibrate",BK_DEF,&lv_font_montserrat_14,cb_goto_hub,NULL);
     Tk(card,12,84,"Invert Z (bed moves in Z)");s_tg_invz=mk_toggle(card,528,78,M.invz,cb_tg_invz,NULL);
     mk_btn(card,12,142,560,48,"Lock screen",BK_DEF,&lv_font_montserrat_14,cb_lock,NULL);
-    card=setting_panels[3];T(card,12,12,&lv_font_montserrat_14,C(ink),"Wi-Fi / Moonraker");
-    s_wifi_b=mk_btn(card,12,58,560,52,"Connection settings  " LV_SYMBOL_RIGHT,BK_DEF,&lv_font_montserrat_14,cb_goto_wifi,NULL);
+    s_wifi_b=setting_tabs[3];
     s_conn_b[0]=s_conn_b[1]=NULL;M.conn_mode=1;conn_apply();
-    mk_btn(card,12,124,560,48,"Connection diagnostics",BK_DEF,&lv_font_montserrat_14,cb_goto_health,NULL);
     card=setting_panels[4];
-    struct {const char *name;lv_event_cb_t cb;} actions[]={{"Updates",ota_open},{"System health",cb_goto_health},{"Console",cb_goto_console},{"Diagnostics",cb_goto_diag},{"Firmware restart",cb_fwre},{"Klipper restart",cb_kres},{"Restart host",cb_reboot},{"Shutdown host",cb_shut}};
-    for(int i=0;i<8;i++)mk_btn(card,12+(i%2)*286,8+(i/2)*64,274,52,actions[i].name,BK_DEF,&lv_font_montserrat_14,actions[i].cb,NULL);
+    struct {const char *name;lv_event_cb_t cb;} actions[]={{"Firmware restart",cb_fwre},{"Klipper restart",cb_kres},{"Restart host",cb_reboot},{"Shutdown host",cb_shut},{"System health",cb_goto_health}};
+    for(int i=0;i<5;i++)mk_btn(card,12,8+i*68,560,52,actions[i].name,BK_DEF,&lv_font_montserrat_16,actions[i].cb,NULL);
 }
 
 /* ========================= PI NETWORK MODALI =========================
