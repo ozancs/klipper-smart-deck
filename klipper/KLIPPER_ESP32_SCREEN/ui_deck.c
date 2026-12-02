@@ -2558,15 +2558,15 @@ static void build_home(void) {
     home_layout(M.printing || M.paused);
 
     /* ---------------- fanlar ---------------- */
-    lv_obj_t *fc = mk_box(pg, 18, 250, 282, 85, false);
+    lv_obj_t *fc = mk_box(pg, 18, 250, 282, 112, false);
     Tk(fc, 12, 11, "PART FAN");
     h_lb_part = TR(fc, 12, 10, 256, &lv_font_montserrat_14, C(fan), "0%");
     h_sl_part = mk_slim(fc, 12, 33, 256, false, cb_fan_part, NULL);
-    Tk(fc, 12, 47, "AUX FAN");
-    h_lb_aux = TR(fc, 12, 46, 256, &lv_font_montserrat_14, C(fan), "0%");
-    h_sl_aux = mk_slim(fc, 12, 69, 256, false, cb_fan_aux, NULL);
+    Tk(fc, 12, 62, "AUX FAN");
+    h_lb_aux = TR(fc, 12, 61, 256, &lv_font_montserrat_14, C(fan), "0%");
+    h_sl_aux = mk_slim(fc, 12, 84, 256, false, cb_fan_aux, NULL);
 
-    lv_obj_t *of=mk_box(pg,310,250,232,85,false);
+    lv_obj_t *of=mk_box(pg,310,250,232,112,false);
     Tk(of,12,11,"OTHER FANS");
     for(int i=0;i<2;++i){
         h_other_names[i]=mk_label(of,&lv_font_montserrat_12,C(muted),M.fan_names[i+2][0]?M.fan_names[i+2]:"--");
@@ -2578,9 +2578,9 @@ static void build_home(void) {
         lbl_fmt(h_other_fans[i],"%d%%",M.fan[UI_FAN_PB+i]);
     }
 
-    h_led_btn=mk_btn(pg,552,250,110,85,LV_SYMBOL_CHARGE "\nLight",BK_DEF,&lv_font_montserrat_12,cb_led,NULL);
+    h_led_btn=mk_btn(pg,552,250,110,112,LV_SYMBOL_CHARGE "\nLight",BK_DEF,&lv_font_montserrat_12,cb_led,NULL);
     home_led_apply();
-    mk_btn(pg,672,250,110,85,LV_SYMBOL_TINT "\nPreheat",BK_DEF,&lv_font_montserrat_12,cb_goto_temp,NULL);
+    mk_btn(pg,672,250,110,112,LV_SYMBOL_TINT "\nPreheat",BK_DEF,&lv_font_montserrat_12,cb_goto_temp,NULL);
     h_zoff=NULL;
 
     /* ---------------- modeldeki degerleri bas ---------------- */
@@ -2847,27 +2847,27 @@ static void cb_goto_diag(lv_event_t *e) { (void)e; show_page(PG_DIAG); }
 
 static void build_move(void) {
     lv_obj_t *pg=mk_page();pages[PG_MOVE]=pg;
-    lv_obj_t *pad=mk_box(pg,18,15,350,220,false);
+    lv_obj_t *pad=mk_box(pg,18,15,350,246,false);
     const char *axes[]={"X","Y","Z"};
     for(int i=0;i<3;i++){T(pad,14+i*112,14,&lv_font_montserrat_12,C(muted),axes[i]);m_pos[i]=T(pad,30+i*112,11,&lv_font_montserrat_16,C(ink),"");}
     lbl_fmt(m_pos[0],"%.1f",(double)M.px);lbl_fmt(m_pos[1],"%.1f",(double)M.py);lbl_fmt(m_pos[2],"%.2f",(double)M.pz);
-    const int xy[4][2]={{88,54},{88,160},{14,107},{162,107}};
+    const int xy[4][2]={{88,54},{88,186},{14,120},{162,120}};
     const char *arrows[]={LV_SYMBOL_UP,LV_SYMBOL_DOWN,LV_SYMBOL_LEFT,LV_SYMBOL_RIGHT};
     for(int i=0;i<4;i++)mk_btn(pad,xy[i][0],xy[i][1],66,44,arrows[i],BK_DEF,&lv_font_montserrat_18,cb_jog,(void *)(intptr_t)i);
-    T(pad,100,121,&lv_font_montserrat_12,C(muted),"X / Y");
-    mk_btn(pad,248,54,86,70,M.invz?"Bed +":"Z +",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)4);
-    mk_btn(pad,248,134,86,70,M.invz?"Bed -":"Z -",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)5);
-    lv_obj_t *tools=mk_box(pg,380,15,402,220,false);
+    T(pad,100,134,&lv_font_montserrat_12,C(muted),"X / Y");
+    mk_btn(pad,248,54,86,82,M.invz?"Bed +":"Z +",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)4);
+    mk_btn(pad,248,148,86,82,M.invz?"Bed -":"Z -",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)5);
+    lv_obj_t *tools=mk_box(pg,380,15,402,246,false);
     T(tools,14,15,&lv_font_montserrat_14,C(ink),"Move distance");
     const char *steps[]={"0.1 mm","1 mm","10 mm","50 mm","100 mm"};
     for(int i=0;i<5;i++)m_stepb[i]=mk_btn(tools,14+i*76,44,70,44,steps[i],BK_DEF,&lv_font_montserrat_12,cb_step,(void *)(intptr_t)i);
     step_apply();
     mk_btn(tools,14,104,181,44,LV_SYMBOL_HOME " Home all",BK_DEF,&lv_font_montserrat_14,cb_home,NULL);
     mk_btn(tools,205,104,181,44,"Motors off",BK_DEF,&lv_font_montserrat_14,cb_moff,NULL);
-    lv_obj_t *zb=mk_btn(tools,14,164,372,40,NULL,BK_DEF,NULL,bs_open_cb,NULL);
+    lv_obj_t *zb=mk_btn(tools,14,190,372,40,NULL,BK_DEF,NULL,bs_open_cb,NULL);
     T(zb,12,12,&lv_font_montserrat_12,C(muted),"Z offset");
     m_zoff_lbl=TR(zb,110,10,246,&lv_font_montserrat_14,C(ink),"");lbl_fmt(m_zoff_lbl,"%+.3f",(double)M.zoff_um/1000);
-    lv_obj_t *eb=mk_box(pg,18,247,764,82,false);
+    lv_obj_t *eb=mk_box(pg,18,274,764,88,false);
     T(eb,12,16,&lv_font_montserrat_12,C(ink),"Extruder");T(eb,12,38,&lv_font_montserrat_12,C(muted),"Distance");
     const char *amounts[]={"1","5","10","25","50","100","150"};
     for(int i=0;i<7;i++)m_amtb[i]=mk_btn(eb,86+i*62,18,56,44,amounts[i],BK_DEF,&lv_font_montserrat_12,cb_amt,(void *)(intptr_t)i);
@@ -3001,7 +3001,7 @@ static void chart_reload(void) {
             lv_obj_add_flag(t_tgt_ln, LV_OBJ_FLAG_HIDDEN);
         } else {
             lv_obj_clear_flag(t_tgt_ln, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_set_pos(t_tgt_ln, 34, 38 + 84 - (tg * 84) / 300);
+            lv_obj_set_pos(t_tgt_ln, 34, 38 + 110 - (tg * 110) / 300);
         }
     }
 }
@@ -3056,7 +3056,7 @@ static void temp_rest_refresh(void) {
 
 /* tek sicaklik karti â€” demo: 122x100, baslik / buyuk deger / alt not / SET */
 static void temp_card(lv_obj_t *pg,int x,int y,int slot,const sens_t *e) {
-    lv_obj_t *c=mk_box(pg,x,y,205,46,false);
+    lv_obj_t *c=mk_box(pg,x,y,205,54,false);
     if(slot>=0&&slot<5)t_card_k[slot]=e?e->k:-1;
     if(!e)return;
     T(c,10,16,&lv_font_montserrat_12,C(muted),e->cap);
@@ -3188,6 +3188,8 @@ static void printer_tabs(lv_obj_t *pg,int selected) {
     lv_obj_t *c=mk_btn(pg,182,8,160,38,"Calibration",BK_DEF,&lv_font_montserrat_14,cb_printer_tab,(void *)(intptr_t)PG_CAL);
     deck_style_bg_color(selected==PG_TEMP?t:c,C(sel),0);
     deck_style_border_color(selected==PG_TEMP?t:c,C(accent),0);
+    deck_style_text_color(lv_obj_get_child(t,0),selected==PG_TEMP?C(accent):C(muted),0);
+    deck_style_text_color(lv_obj_get_child(c,0),selected==PG_CAL?C(accent):C(muted),0);
 }
 static void act_qgl(void) { deck_gcode("QUAD_GANTRY_LEVEL"); }
 static void cb_qgl(lv_event_t *e) { (void)e; show_confirm("Level gantry?",act_qgl); }
@@ -3233,12 +3235,12 @@ static void build_temp(void) {
 
     for(int n=0;n<3;n++) {
         const sens_t *sensor=NULL;for(int i=0;i<ns;i++)if(L[i].k==n)sensor=&L[i];
-        if(sensor)temp_card(pg,18,64+n*52,n,sensor);
+        if(sensor)temp_card(pg,18,64+n*60,n,sensor);
     }
     t_ch_cur = NULL;
 
     /* ---------------- grafik ---------------- */
-    lv_obj_t *gb = mk_box(pg, 235, 64, 547, 150, false);
+    lv_obj_t *gb = mk_box(pg, 235, 64, 547, 176, false);
     T(gb, 12, 10, &lv_font_montserrat_14, C(ink), "Last 10 min");
     /* legend: en fazla LEG_MAX sensor, tiklanabilir (gizli olan uzeri cizili).
      * Eski hali 37 px araliktaydi: dokunma alanlari birbirine yapisiyor ve
@@ -3285,10 +3287,10 @@ static void build_temp(void) {
     /* 0/100/200/300 etiketleri */
     static const char *yl[4] = { "300", "200", "100", "0" };
     for (int i = 0; i < 4; i++)
-        Tdim(gb, 8, 32 + i * 28, yl[i]);
+        Tdim(gb, 8, 32 + i * 36, yl[i]);
 
     t_chart = lv_chart_create(gb);
-    lv_obj_set_size(t_chart, 503, 84);
+    lv_obj_set_size(t_chart, 503, 110);
     lv_obj_set_pos(t_chart, 34, 38);
     lv_chart_set_type(t_chart, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(t_chart, TG_N);
@@ -3316,8 +3318,8 @@ static void build_temp(void) {
     lv_obj_clear_flag(t_tgt_ln, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(t_tgt_ln, LV_OBJ_FLAG_HIDDEN);
 
-    Tdim(gb, 34, 130, "-10 min");
-    TR(gb, 414, 130, 120, &lv_font_montserrat_12, C(dim), "now");
+    Tdim(gb, 34, 156, "-10 min");
+    TR(gb, 414, 156, 120, &lv_font_montserrat_12, C(dim), "now");
 
     t_sl_part=t_sl_aux=t_lb_part=t_lb_aux=NULL;
 
@@ -3335,7 +3337,7 @@ static void build_temp(void) {
         }
     }
     temp_rest_refresh();
-    lv_obj_t *mb = mk_box(pg, 18, 224, 764, 106, false);
+    lv_obj_t *mb = mk_box(pg, 18, 250, 764, 112, false);
     T(mb,12,16,&lv_font_montserrat_14,C(ink),"Temperature presets");
     mk_btn(mb,590,7,162,34,LV_SYMBOL_EDIT " Edit presets",BK_DEF,&lv_font_montserrat_12,cb_edit_presets,NULL);
     for (int i = 0; i < MAT_N; i++)
@@ -3878,7 +3880,7 @@ static void files_render(void) {
         list_cell_t *cell=&file_cells[pool];
         cell->index=-1; cell->slot=-1;
         int i=0;
-        lv_obj_t *r = mk_box(fil_list, 0, pool * 57, 776, 52, false);
+        lv_obj_t *r = mk_box(fil_list, 0, pool * 60, 776, 54, false);
         /* BUGFIX: pre-print sayfasi acilmiyordu. Olay yalnizca ad etiketine
          * bagliydi; etiket 530x17 px, yani parmakla vurulmasi zor bir serit.
          * Satirin geri kalani (kutu, onizleme karesi, ipucu yazisi) basiyi
@@ -3953,7 +3955,7 @@ static void build_files(void) {
            &lv_font_montserrat_12, cb_file_refresh, NULL);
 
     fil_list = lv_obj_create(pg);
-    lv_obj_set_size(fil_list, 776, 288);
+    lv_obj_set_size(fil_list, 776, 294);
     lv_obj_set_pos(fil_list, 12, 68);
     lv_obj_set_style_bg_opa(fil_list, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(fil_list, 0, 0);
@@ -4933,11 +4935,12 @@ static void cb_goto_console(lv_event_t *e) { (void)e;show_page(PG_CON); }
 static void cb_goto_cal(lv_event_t *e) { (void)e;show_page(PG_CAL); }
 static void cb_approval(lv_event_t *e) { ask_approval=lv_obj_has_state(lv_event_get_target(e),LV_STATE_CHECKED);deck_approval(ask_approval); }
 void ui_approval_pref(int enabled) { ask_approval=enabled!=0; }
+LV_FONT_DECLARE(deck_bold_16);
 static lv_obj_t *setting_panels[5],*setting_tabs[5];
 static int settings_tab=0;
 static void cb_setting_tab(lv_event_t *e) {
     settings_tab=(int)(intptr_t)lv_event_get_user_data(e);
-    for(int i=0;i<5;i++){if(i==settings_tab)lv_obj_remove_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);}
+    for(int i=0;i<5;i++){if(i==settings_tab)lv_obj_remove_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);deck_style_text_color(lv_obj_get_child(setting_tabs[i],0),i==settings_tab?C(accent):C(muted),0);}
 }
 static void cb_dashboard(lv_event_t *e) {
     unsigned bit=1u<<(unsigned)(uintptr_t)lv_event_get_user_data(e);
@@ -4946,21 +4949,24 @@ static void cb_dashboard(lv_event_t *e) {
 }
 static void build_settings(void) {
     dd_n=0;dd_modal_close();lv_obj_t *pg=mk_page();pages[PG_SET]=pg;
-    const char *tabs[]={LV_SYMBOL_EYE_OPEN " Display",LV_SYMBOL_HOME " Dashboard",LV_SYMBOL_EDIT " Touch",LV_SYMBOL_WIFI " Connection",LV_SYMBOL_SETTINGS " System"};
+    const char *tabs[]={"Display","Dashboard","Touch","Connection","System"};
+    const char *icons[]={LV_SYMBOL_EYE_OPEN,LV_SYMBOL_HOME,LV_SYMBOL_EDIT,LV_SYMBOL_WIFI,LV_SYMBOL_SETTINGS};
     for(int i=0;i<5;i++){
-      setting_tabs[i]=mk_btn(pg,18,15+i*50,155,44,tabs[i],BK_DEF,&lv_font_montserrat_12,cb_setting_tab,(void *)(intptr_t)i);
-      lv_obj_set_style_border_width(setting_tabs[i],0,0);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);
-      setting_panels[i]=mk_box(pg,188,15,594,340,false);lv_obj_set_style_border_width(setting_panels[i],0,0);deck_style_bg_color(setting_panels[i],C(bg),0);
+      setting_tabs[i]=mk_btn(pg,18,15+i*50,155,44,tabs[i],BK_DEF,&deck_bold_16,cb_setting_tab,(void *)(intptr_t)i);
+      lv_obj_set_style_text_font(lv_obj_get_child(setting_tabs[i],0),&deck_bold_16,0);
+      lv_obj_align(lv_obj_get_child(setting_tabs[i],0),LV_ALIGN_LEFT_MID,36,0);lv_obj_set_style_border_width(setting_tabs[i],0,0);deck_style_bg_color(setting_tabs[i],i==settings_tab?C(sel):C(bg),0);deck_style_text_color(lv_obj_get_child(setting_tabs[i],0),i==settings_tab?C(accent):C(muted),0);
+      lv_obj_t *icon=mk_label(setting_tabs[i],&lv_font_montserrat_16,C(muted),icons[i]);lv_obj_align(icon,LV_ALIGN_LEFT_MID,12,0);
+      setting_panels[i]=mk_box(pg,188,15,594,350,false);lv_obj_set_style_border_width(setting_panels[i],0,0);deck_style_bg_color(setting_panels[i],C(bg),0);
       if(i!=settings_tab)lv_obj_add_flag(setting_panels[i],LV_OBJ_FLAG_HIDDEN);
     }
     lv_obj_t *card=setting_panels[0];
     Tk(card,12,12,"Brightness");s_br_lb=TR(card,12,10,560,&lv_font_montserrat_14,C(ink),"");
     s_br_sl=mk_slim(card,12,40,560,true,cb_br_slider,NULL);lv_slider_set_range(s_br_sl,5,100);lv_slider_set_value(s_br_sl,M.bright,LV_ANIM_OFF);lbl_fmt(s_br_lb,"%d%%",M.bright);
     Tk(card,12,82,"Screen off");s_dd_off=mk_dd_t(card,"Screen off after","never\n30 seconds\n1 minute\n2 minutes\n5 minutes\n10 minutes",M.scroff_idx,cb_dd_off);lv_obj_set_pos(s_dd_off,362,70);lv_obj_set_size(s_dd_off,210,40);
-    Tk(card,12,134,"Theme");s_dd_th=mk_dd_t(card,"Theme",THEME_NAMES,M.theme,cb_dd_th);lv_obj_set_pos(s_dd_th,362,122);lv_obj_set_size(s_dd_th,210,40);
-    Tk(card,12,187,"Ask for approval");mk_toggle(card,528,180,ask_approval,cb_approval,NULL);
-    Tk(card,12,239,"Screensaver");s_tg_sav=mk_toggle(card,528,232,M.saver_on,cb_tg_sav,NULL);
-    Tk(card,12,291,"Slide lock");s_tg_lock=mk_toggle(card,528,284,M.lock_on,cb_tg_lock,NULL);
+    Tk(card,12,141,"Theme");s_dd_th=mk_dd_t(card,"Theme",THEME_NAMES,M.theme,cb_dd_th);lv_obj_set_pos(s_dd_th,362,129);lv_obj_set_size(s_dd_th,210,40);
+    Tk(card,12,201,"Ask for approval");mk_toggle(card,528,194,ask_approval,cb_approval,NULL);
+    Tk(card,12,265,"Screensaver");s_tg_sav=mk_toggle(card,528,258,M.saver_on,cb_tg_sav,NULL);
+    Tk(card,12,330,"Slide lock");s_tg_lock=mk_toggle(card,528,323,M.lock_on,cb_tg_lock,NULL);
     card=setting_panels[1];const char *widgets[]={"Chamber","Toolhead sensor","Power sensor"};
     for(int i=0;i<3;i++){Tk(card,12,20+i*64,widgets[i]);mk_toggle(card,528,14+i*64,(dashboard_mask&(1u<<(i+2)))!=0,cb_dashboard,(void *)(intptr_t)(i+2));}
     card=setting_panels[2];Tk(card,12,20,"Touch calibration");mk_btn(card,362,8,210,44,"Calibrate",BK_DEF,&lv_font_montserrat_14,cb_goto_hub,NULL);
@@ -6713,7 +6719,7 @@ static void files_window_update(void) {
         if(i<0) { lv_obj_add_flag(cell->row,LV_OBJ_FLAG_HIDDEN);cell->index=-1;continue; }
         if(cell->index==i && cell->slot==position) continue;
         cell->index=i;cell->slot=position;
-        lv_obj_set_pos(cell->row,0,k*57);
+        lv_obj_set_pos(cell->row,0,k*60);
         lv_obj_remove_flag(cell->row,LV_OBJ_FLAG_HIDDEN);
         lbl_set(cell->name,M.files[i]);
     }
@@ -6803,7 +6809,7 @@ void ui_layout_audit(void) {
                 int slot=visible++-page*5;if(slot<0 || slot>=5) continue;
                 list_cell_t *cell=&file_cells[slot];
                 if(cell->index!=i || lv_obj_has_flag(cell->row,LV_OBJ_FLAG_HIDDEN)) ++errors;
-                if(lv_obj_get_y(cell->row)!=slot*57 || lv_obj_get_height(cell->row)>56) ++errors;
+                if(lv_obj_get_y(cell->row)!=slot*60 || lv_obj_get_height(cell->row)>56) ++errors;
                 errors+=audit_bindings(cell->row,&cell->index);++checked;
             }
         }

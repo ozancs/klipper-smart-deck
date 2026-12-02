@@ -14,17 +14,17 @@ async function drag(to){m._demo_pointer(245,408,1);await wait(70);for(let x=255;
  await click(500,285);assert(pixel(240,285)[0]<150,'No dismisses confirmation');
  await click(333,455);const temperature=Buffer.from(rgb);await click(250,72);
  assert.notDeepEqual(Buffer.from(rgb),temperature,'Calibration tab opens inside Printer');
- await click(735,455);await click(738,251); // Ask for approval off, simulator only.
+ await click(735,455);await click(738,265); // Ask for approval off, simulator only.
  await click(200,455);await click(480,185);
  assert(pixel(240,285)[0]<150,'Disabled approval skips the confirmation dialog');
- await click(735,455);await click(738,251); // Restore the default.
+ await click(735,455);await click(738,265); // Restore the default.
  await click(200,455);await click(480,185);
  assert(pixel(240,285)[0]>150,'Re-enabled approval restores confirmation');
  await click(500,285);
- m._demo_page(2);await wait(150);await click(700,292);
+ m._demo_page(2);await wait(150);await click(700,318);
  const beforeEdit=Buffer.from(rgb);await click(390,116);
  assert.notDeepEqual(Buffer.from(rgb),beforeEdit,'Preset increment changes the draft');
- await click(650,418);await wait(200);await click(700,292);
+ await click(650,418);await wait(200);await click(700,318);
  assert.notDeepEqual(Buffer.from(rgb),beforeEdit,'Saved preset appears when editor reopens');
  await click(120,418);
  m._demo_page(6);await wait(150);await click(90,130);
