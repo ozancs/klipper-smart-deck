@@ -37,6 +37,8 @@ void deck_theme(int v){prefs.putInt("theme",v);}
 void deck_saver(int v){saver_enabled=v;prefs.putInt("saver",v);}
 void deck_conn(int){/* Wi-Fi / Moonraker is the only transport. */}
 void deck_approval(int v){prefs.putBool("approval",v!=0);}
+void deck_dashboard(unsigned mask){prefs.putUInt("dashboard",mask);}
+void deck_preset_save(int i,int nozzle,int bed){char key[16];snprintf(key,sizeof(key),"preset%d_n",i);prefs.putInt(key,nozzle);snprintf(key,sizeof(key),"preset%d_b",i);prefs.putInt(key,bed);}
 void deck_lock(int v){prefs.putInt("lock",v);}
 void deck_invz(int v){prefs.putInt("invz",v);}
 void deck_chartmask_save(uint32_t v){prefs.putUInt("chart",v);}
@@ -123,6 +125,7 @@ void setup(){
     prefs.putBool("ui_migrated",true);
   }
   if(!prefs.getBool("bl_v2",false)){prefs.putInt("bright",100);prefs.putBool("bl_v2",true);}
+  if(!prefs.getBool("design_v2",false)){prefs.putInt("theme",16);prefs.putBool("design_v2",true);}
   cfg_ssid=prefs.getString("ssid","");cfg_password=prefs.getString("password","");cfg_host=prefs.getString("host","");cfg_port=prefs.getInt("port",7125);cfg_api=prefs.getString("api","");cfg_brightness=prefs.getInt("bright",80);
   configured_chamber=prefs.getString("chamber","");configured_aux=prefs.getString("aux","");configured_light=prefs.getString("light","");
   lv_init();lv_tick_set_cb([]()->uint32_t{return millis();});
@@ -135,6 +138,8 @@ void setup(){
   ui_lock_pref(prefs.getInt("lock",1));ui_invz_pref(prefs.getInt("invz",0));ui_chart_pref(prefs.getUInt("chart",0));
   uint32_t fav[32],hidden[32];int nf=prefs.getBytes("fav",fav,sizeof(fav))/4,nh=prefs.getBytes("hidden",hidden,sizeof(hidden))/4;ui_macflags_prefs(fav,nf,hidden,nh);
   ui_approval_pref(prefs.getBool("approval",true));
+  ui_dashboard_pref(prefs.getUInt("dashboard",31));
+  for(int i=0;i<5;i++){char key[16];snprintf(key,sizeof(key),"preset%d_n",i);int nozzle=prefs.getInt(key,-1);snprintf(key,sizeof(key),"preset%d_b",i);ui_preset_pref(i,nozzle,prefs.getInt(key,-1));}
   ui_deck_init();
   bool calibrated=prefs.getString("touch_board","")==DECK_BOARD_ID && prefs.getBytesLength("touch")==sizeof(touch_matrix);
   if(calibrated)prefs.getBytes("touch",touch_matrix,sizeof(touch_matrix));else touch_calibration_start();
