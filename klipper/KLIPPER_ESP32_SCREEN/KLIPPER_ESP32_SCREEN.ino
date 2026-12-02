@@ -36,6 +36,7 @@ void deck_deep_sleep_idx(uint16_t v){prefs.putUShort("dsleep",v);}
 void deck_theme(int v){prefs.putInt("theme",v);}
 void deck_saver(int v){saver_enabled=v;prefs.putInt("saver",v);}
 void deck_conn(int){/* Wi-Fi / Moonraker is the only transport. */}
+void deck_approval(int v){prefs.putBool("approval",v!=0);}
 void deck_lock(int v){prefs.putInt("lock",v);}
 void deck_invz(int v){prefs.putInt("invz",v);}
 void deck_chartmask_save(uint32_t v){prefs.putUInt("chart",v);}
@@ -133,6 +134,7 @@ void setup(){
   ui_wifi_prefs(1,cfg_ssid.c_str(),cfg_password.c_str(),cfg_host.c_str(),cfg_port);ui_wifi_api_pref(cfg_api.c_str());
   ui_lock_pref(prefs.getInt("lock",1));ui_invz_pref(prefs.getInt("invz",0));ui_chart_pref(prefs.getUInt("chart",0));
   uint32_t fav[32],hidden[32];int nf=prefs.getBytes("fav",fav,sizeof(fav))/4,nh=prefs.getBytes("hidden",hidden,sizeof(hidden))/4;ui_macflags_prefs(fav,nf,hidden,nh);
+  ui_approval_pref(prefs.getBool("approval",true));
   ui_deck_init();
   bool calibrated=prefs.getString("touch_board","")==DECK_BOARD_ID && prefs.getBytesLength("touch")==sizeof(touch_matrix);
   if(calibrated)prefs.getBytes("touch",touch_matrix,sizeof(touch_matrix));else touch_calibration_start();

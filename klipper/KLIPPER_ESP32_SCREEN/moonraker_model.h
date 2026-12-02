@@ -34,6 +34,7 @@ static void moon_discover(JsonArray objects) {
   if(moon_has(configured_chamber) && configured_chamber.startsWith("heater_generic "))chamber_object=configured_chamber;
   if(moon_has(configured_aux) && configured_aux.startsWith("fan_generic "))aux_object=configured_aux;
   if(moon_has(configured_light) && configured_light.startsWith("output_pin "))light_object=configured_light;
+  ui_calibration_caps((moon_has("z_tilt")?1:0)|(moon_has("quad_gantry_level")?2:0)|(moon_has("bed_mesh")?4:0)|((moon_has("probe")||moon_has("bltouch"))?8:0)|(moon_has("extruder")?16:0));
   std::sort(moon_macros.begin(),moon_macros.end());
   ui_macros_begin(moon_macros.size());for(auto &n:moon_macros)ui_macros_add(n.c_str());ui_macros_end();
 }
@@ -149,6 +150,7 @@ static bool moon_gcode(String g) {
     if(aux_object.isEmpty()){ui_toast("No auxiliary fan configured");return false;}
     g="SET_FAN_SPEED FAN=\""+object_name(aux_object)+"\" SPEED="+String(constrain(g.substring(9).toFloat()/255.f,0.f,1.f),4);
   }
+  if(g=="QUAD_GANTRY_LEVEL" && !moon_has("quad_gantry_level")){ui_toast("Gantry leveling is unavailable");return false;}
   if(g=="Z_TILT_ADJUST" && !moon_has("z_tilt")){ui_toast("Z-Tilt is unavailable");return false;}
   if(g=="BED_MESH_CALIBRATE" && !moon_has("bed_mesh")){ui_toast("Bed mesh is unavailable");return false;}
   if(g.startsWith("SDCARD_PRINT_FILE FILENAME=\"")){

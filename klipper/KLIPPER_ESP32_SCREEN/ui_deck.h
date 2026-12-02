@@ -28,7 +28,7 @@ extern "C" {
 /* ---- kurulum ---- */
 #define UI_THEME_N 16   /* tema sayisi (Settings > Theme listesi) */
 #define UI_SPOOL_MAX 12 /* Spoolman makara listesi ust siniri */
-#define UI_DECK_VER "3.0-moonraker-dev16"   /* System Health > Firmware satirinda gorunur */
+#define UI_DECK_VER "3.0-moonraker-dev17"   /* System Health > Firmware satirinda gorunur */
 void ui_deck_prefs(int bright_pct, uint16_t scroff_idx, uint16_t dsleep_idx,
                    int theme /*0..14*/, int saver_on);
 /* WiFi/baglanti tercihlerini NVS'ten UI modeline ver (init'ten ONCE cagir) */
@@ -36,6 +36,9 @@ void ui_wifi_prefs(int conn_mode /*0 espnow,1 wifi*/, const char *ssid,
                    const char *pass, const char *ip, int port);
 void ui_deck_init(void);
 void ui_open_connection(void);
+void ui_calibration_caps(unsigned caps);
+void ui_approval_pref(int enabled);
+void deck_approval(int enabled);
 
 /* ---- veri setterlari (ino -> UI). Hepsi degisiklik olmadikca dokunmaz. ---- */
 void ui_set_link(bool up);

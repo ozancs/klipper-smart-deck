@@ -44,6 +44,7 @@ void deck_deep_sleep_idx(uint16_t p){(void)p;}
 void deck_theme(int p){(void)p;}
 void deck_saver(int p){(void)p;}
 void deck_conn(int p){(void)p;}
+void deck_approval(int p){(void)p;}
 void deck_lock(int p){(void)p;}
 void deck_invz(int p){(void)p;}
 void deck_chartmask_save(uint32_t p){(void)p;}

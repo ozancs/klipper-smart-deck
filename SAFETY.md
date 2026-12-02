@@ -47,3 +47,9 @@ Arduino automatic early OTA confirmation is deferred until the application has r
 ## Download/display correction (dev15+)
 
 Physical dev13 → dev14 OTA succeeded and retained settings, but streaming flash writes caused visible RGB DMA glitches. Downloads are now buffered and SHA-256-verified in PSRAM before any erase/write. The UI acknowledges a dark-backlight installation window before flash writes start; on failure it restarts RGB scanout and restores brightness, and on success normal startup restores the display. A failed download never touches an OTA partition.
+
+## Compact layout (dev17)
+
+Six primary tabs put Temperature and Calibration inside Printer and retain direct Move access. Calibration discovery follows Moonraker objects. Extrusion amounts now include 150 mm; Klipper extrusion limits and the existing transport guards remain authoritative. Settings can disable UI confirmations; this does not disable active-print, stale-status or command-delivery guards. Confirmations default to enabled.
+
+Validation: Guition JC8048W550 compiled and app-only flashed into its existing active slot, preserving NVS and the QIO bootloader. Serial identity reports dev17, boot state valid, and sampled RGB DMA late count is zero. Twelve real-LVGL interaction assertions, nine setup tests and 32 command-policy assertions passed. Physical touch/layout approval is pending; no printer motion, heating or print commands were sent. The separate HTML design study still contains features and styling not yet ported to firmware.

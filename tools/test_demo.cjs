@@ -12,6 +12,15 @@ async function drag(to){m._demo_pointer(294,426,1);await wait(70);for(let x=304;
  await drag(514);assert.notDeepEqual(pixel(80,450),locked,'Full drag unlocks');
  await click(175,455);await click(418,158);let yes=pixel(240,285);assert(yes[0]>150&&yes[1]<90,'Home All opens a confirmation, not an immediate action');
  await click(500,285);assert(pixel(240,285)[0]<150,'No dismisses confirmation');
+ await click(333,455);const temperature=Buffer.from(rgb);await click(250,72);
+ assert.notDeepEqual(Buffer.from(rgb),temperature,'Calibration tab opens inside Printer');
+ await click(735,455);await click(360,175); // Ask for approval off, simulator only.
+ await click(200,455);await click(480,155);
+ assert(pixel(240,285)[0]<150,'Disabled approval skips the confirmation dialog');
+ await click(735,455);await click(360,175); // Restore the default.
+ await click(200,455);await click(480,155);
+ assert(pixel(240,285)[0]>150,'Re-enabled approval restores confirmation');
+ await click(500,285);
  await click(515,455);const first=Buffer.from(rgb);await click(475,80);assert.notDeepEqual(Buffer.from(rgb),first,'Files pagination changes rendered content');
  m._demo_update_preview(1);await wait(100);await click(290,23);
  const supported=pixel(600,340);assert(supported[0]>100,'Supported update offers an action');
@@ -19,5 +28,5 @@ async function drag(to){m._demo_pointer(294,426,1);await wait(70);for(let x=304;
  assert.notDeepEqual(pixel(600,340),supported,'USB-only popup hides the OTA install action');
  await click(180,340);
  m._demo_reset();await wait(500);assert.deepEqual(pixel(80,450),locked,'Restart returns to lock screen');
- console.log('9 real-LVGL interaction assertions passed; no printer transport linked.');process.exit(0);
+ console.log('12 real-LVGL interaction assertions passed; no printer transport linked.');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});
