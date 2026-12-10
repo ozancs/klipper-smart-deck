@@ -2755,8 +2755,8 @@ static void bs_step_cb(lv_event_t *e) {
 static void bs_adj_cb(lv_event_t *e) {
     int arrow = (int)(intptr_t)lv_event_get_user_data(e);
     int dir = (arrow == 0) ? (M.invz ? +1 : -1) : (M.invz ? -1 : +1);
-    char g[56];
-    snprintf(g, sizeof(g), "SET_GCODE_OFFSET Z_ADJUST=%.3f MOVE=1",
+    char g[80];
+    snprintf(g, sizeof(g), "SET_GCODE_OFFSET Z_ADJUST=%.3f MOVE=1 MOVE_SPEED=5",
              (double)(dir * BS_STEPS[bs_step]));
     deck_gcode(g);
 }
@@ -2855,8 +2855,8 @@ static void build_move(void) {
     const char *arrows[]={LV_SYMBOL_UP,LV_SYMBOL_DOWN,LV_SYMBOL_LEFT,LV_SYMBOL_RIGHT};
     for(int i=0;i<4;i++)mk_btn(pad,xy[i][0],xy[i][1],66,44,arrows[i],BK_DEF,&lv_font_montserrat_18,cb_jog,(void *)(intptr_t)i);
     T(pad,100,134,&lv_font_montserrat_12,C(muted),"X / Y");
-    mk_btn(pad,248,54,86,82,M.invz?"Bed +":"Z +",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)4);
-    mk_btn(pad,248,148,86,82,M.invz?"Bed -":"Z -",BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)5);
+    mk_btn(pad,248,54,86,82,M.invz?"Bed " LV_SYMBOL_UP:"Z " LV_SYMBOL_UP,BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)4);
+    mk_btn(pad,248,148,86,82,M.invz?"Bed " LV_SYMBOL_DOWN:"Z " LV_SYMBOL_DOWN,BK_DEF,&lv_font_montserrat_16,cb_jog,(void *)5);
     lv_obj_t *tools=mk_box(pg,380,15,402,246,false);
     T(tools,14,15,&lv_font_montserrat_14,C(ink),"Move distance");
     const char *steps[]={"0.1 mm","1 mm","10 mm","50 mm","100 mm"};
@@ -4973,13 +4973,14 @@ static void build_settings(void) {
     card=setting_panels[1];const char *widgets[]={"Chamber","Toolhead sensor","Power sensor"};
     for(int i=0;i<3;i++){Tk(card,12,20+i*64,widgets[i]);mk_toggle(card,528,14+i*64,(dashboard_mask&(1u<<(i+2)))!=0,cb_dashboard,(void *)(intptr_t)(i+2));}
     card=setting_panels[2];Tk(card,12,20,"Touch calibration");mk_btn(card,362,8,210,44,"Calibrate",BK_DEF,&lv_font_montserrat_14,cb_goto_hub,NULL);
-    Tk(card,12,84,"Invert Z (bed moves in Z)");s_tg_invz=mk_toggle(card,528,78,M.invz,cb_tg_invz,NULL);
     mk_btn(card,12,142,560,48,"Lock screen",BK_DEF,&lv_font_montserrat_14,cb_lock,NULL);
     s_wifi_b=setting_tabs[3];
     s_conn_b[0]=s_conn_b[1]=NULL;M.conn_mode=1;conn_apply();
     card=setting_panels[4];
+    Tk(card,12,20,"Moving bed / Invert Z");s_tg_invz=mk_toggle(card,528,12,M.invz,cb_tg_invz,NULL);
+    T(card,12,56,&lv_font_montserrat_12,C(muted),"On: bed up = closer. Off: nozzle down = closer.");
     struct {const char *name;lv_event_cb_t cb;} actions[]={{"Firmware restart",cb_fwre},{"Klipper restart",cb_kres},{"Restart host",cb_reboot},{"Shutdown host",cb_shut},{"System health",cb_goto_health}};
-    for(int i=0;i<5;i++)mk_btn(card,12,8+i*68,560,52,actions[i].name,BK_DEF,&lv_font_montserrat_16,actions[i].cb,NULL);
+    for(int i=0;i<5;i++)mk_btn(card,12,94+i*48,560,44,actions[i].name,BK_DEF,&lv_font_montserrat_16,actions[i].cb,NULL);
 }
 
 /* ========================= PI NETWORK MODALI =========================

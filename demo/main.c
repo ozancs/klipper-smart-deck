@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 static int px,py,down;static uint32_t pressed;static bool printing=true,paused=false;
+static char last_command[160];
+EMSCRIPTEN_KEEPALIVE const char *demo_last_command(void){return last_command;}
 static uint16_t pixels[800*40];
 EM_JS(void,paint,(int x,int y,int w,int h,const uint16_t *p),{
  const c=document.getElementById('screen').getContext('2d');const d=c.createImageData(w,h);
@@ -19,6 +21,7 @@ bool deck_input_press_after(uint32_t when){return (int32_t)(pressed-when)>0;}
 void deck_gcode(const char*g){
  const char*error=deck_command_error(g,printing||paused);ui_console_line(UI_CON_CMD,g);
  if(error){ui_console_line(UI_CON_ERR,error);ui_toast(error);return;}
+ snprintf(last_command,sizeof(last_command),"%s",g);
  if(!strcmp(g,"PAUSE")){printing=false;paused=true;}
  if(!strcmp(g,"RESUME")){printing=true;paused=false;}
  if(!strcmp(g,"CANCEL_PRINT")){printing=false;paused=false;}

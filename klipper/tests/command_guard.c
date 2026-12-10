@@ -10,5 +10,9 @@ int main(void){
  assert(deck_command_error("G28\nforce_move STEPPER=stepper_x",false));
  assert(!deck_command_error("G91\nG1 X10 F600\nG90",false));assert(!deck_command_error("BED_MESH_CALIBRATE",false));
  assert(deck_command_error(NULL,false));assert(deck_command_error("",false));
- puts("32 command-policy assertions passed");return 0;
+ const char *live_ok[]={"SET_GCODE_OFFSET Z_ADJUST=0.005 MOVE=1","SET_GCODE_OFFSET Z_ADJUST=-0.010 MOVE=1 MOVE_SPEED=5","set_gcode_offset move=1 z_adjust=0.1","SET_GCODE_OFFSET Z_ADJUST=-0.1 MOVE=1 ; live Z"};
+ for(unsigned i=0;i<sizeof(live_ok)/sizeof(*live_ok);i++)assert(!deck_command_error(live_ok[i],true));
+ const char *live_bad[]={"SET_GCODE_OFFSET Z=0 MOVE=1","SET_GCODE_OFFSET Z_ADJUST=1 MOVE=1","SET_GCODE_OFFSET Z_ADJUST=-0.101 MOVE=1","SET_GCODE_OFFSET X_ADJUST=0.01 MOVE=1","SET_GCODE_OFFSET Z_ADJUST=0.01 X=5 MOVE=1","SET_GCODE_OFFSET Z_ADJUST=nan MOVE=1","SET_GCODE_OFFSET Z_ADJUST=inf MOVE=1","SET_GCODE_OFFSET Z_ADJUST=0.01 MOVE=0","SET_GCODE_OFFSET Z_ADJUST=0.01","SET_GCODE_OFFSET Z_ADJUST=0.01 MOVE=1 MOVE_SPEED=50","SET_GCODE_OFFSET Z_ADJUST=0.01 MOVE=1 MOVE_SPEED=0","SET_GCODE_OFFSET Z_ADJUST=0.01 MOVE=1 MOVE=0","SET_GCODE_OFFSET Z_ADJUST=0.01 MOVE=1\nG28","SET_GCODE_OFFSET Z_ADJUST=0.01bad MOVE=1","SET_GCODE_OFFSET Z_ADJUST= MOVE=1","SAVE_CONFIG","Z_OFFSET_APPLY_PROBE"};
+ for(unsigned i=0;i<sizeof(live_bad)/sizeof(*live_bad);i++)assert(deck_command_error(live_bad[i],true));
+ puts("53 command-policy assertions passed");return 0;
 }

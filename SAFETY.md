@@ -1,5 +1,11 @@
 # Command and stability review — dev11
 
+## dev21 Live Z correction
+
+Live Z is allowed during printing and paused prints using relative `SET_GCODE_OFFSET Z_ADJUST` steps no larger than 0.1 mm, with `MOVE=1`. The UI requests 5 mm/s. The shared enqueue/dispatch policy rejects absolute offsets, X/Y adjustments, duplicate or malformed parameters, non-finite values and larger steps during a print. Reset, save, homing and ordinary jogging remain blocked. Connection freshness, ready-state checks, command expiry and no-retry behavior remain in place.
+
+Settings → Klipper exposes the persistent Moving bed / Invert Z switch. With it enabled, bed up means closer (negative offset); with it disabled, nozzle up means farther (positive offset). Validation covers 53 command-policy assertions and 20 real-LVGL interactions, including both directions during a simulated print. No real printer motion was used to test this correction.
+
 Review scope: UI actions, command translation, queued HTTP delivery, connection/config handling and the browser simulator. No real motion, heating or print was initiated for this review. Tests are evidence for the stated behavior, not a guarantee that a printer or user macro is safe.
 
 ## Fixed in this revision
