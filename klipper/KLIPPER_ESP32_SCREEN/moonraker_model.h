@@ -131,7 +131,8 @@ static void moon_request(const char *what) {
 static bool moon_gcode(String g) {
   if(g=="M112")return moon_job("command","POST","/printer/emergency_stop","",true);
   const char *blocked=deck_command_error(g.c_str(),moon_print_busy);
-  if(!moon_online || !moon_ready || !moon_status_at || millis()-moon_status_at.load()>2000)blocked="Printer status unavailable or stale; command not sent";
+  const char *connection=deck_admission_error(moon_online,moon_ready);
+  if(connection)blocked=connection;
   if(blocked){moon_send_queue(moon_out,"error",blocked);return false;}
   String path="/printer/gcode/script";JsonDocument body;
 

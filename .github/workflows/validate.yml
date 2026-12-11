@@ -12,6 +12,7 @@ jobs:
           node-version: 22
       - run: node --test klipper/tests/*.test.mjs
       - run: cc klipper/tests/command_guard.c -Iklipper/KLIPPER_ESP32_SCREEN -o /tmp/guard && /tmp/guard
+      - run: cc klipper/tests/command_gate.c -Iklipper/KLIPPER_ESP32_SCREEN -o /tmp/gate && /tmp/gate
       - run: g++ -std=c++11 klipper/tests/thumbnail.cpp klipper/KLIPPER_ESP32_SCREEN/src/thumbnail/thumbnail.cpp klipper/KLIPPER_ESP32_SCREEN/src/thumbnail/lodepng.cpp -o /tmp/thumbnail && /tmp/thumbnail
       - run: g++ -std=c++11 klipper/tests/ota_policy.cpp -o /tmp/ota-policy && /tmp/ota-policy
   firmware:

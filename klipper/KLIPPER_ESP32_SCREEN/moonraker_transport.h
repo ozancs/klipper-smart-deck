@@ -9,6 +9,7 @@
 #include <limits.h>
 #include <esp_wifi.h>
 #include "command_guard.h"
+#include "command_gate.h"
 #include "src/thumbnail/thumbnail.h"
 
 // Only the network task touches HTTPClient. LVGL remains on the UI task.
@@ -123,18 +124,22 @@ static void moon_worker(void *) {
       bool mutation=strcmp(job["method"]|"GET","GET")!=0;
       if(mutation){
         if(moon_updating){emit("error","Screen update in progress; command not sent");continue;}
-        if((job["generation"]|0u)!=moon_generation.load() || millis()-(job["created"]|0u)>2000){emit("error","Expired command discarded; try again");continue;}
-        if(!moon_ready || !moon_status_at || millis()-moon_status_at.load()>2000){emit("error","Fresh ready printer status required; command discarded");continue;}
+        const char *pending=deck_pending_error(job["created"]|0u,job["generation"]|0u,millis(),moon_generation.load(),moon_estop_pending);
+        if(pending){emit("error",pending);continue;}
         // Re-check the server immediately before every write. Do not execute an
         // old idle action after a print starts, or after an emergency request.
         String fresh;JsonDocument check;
         int checked=request("GET","/printer/objects/query?webhooks&print_stats","",fresh);
-        if(checked!=200 || deserializeJson(check,fresh) || String(check["result"]["status"]["webhooks"]["state"]|"")!="ready"){
-          moon_ready=false;emit("error","Printer readiness could not be verified; command discarded");continue;
+        bool parsed=checked==200 && !deserializeJson(check,fresh);
+        const char *preflight=deck_preflight_error(parsed,check["result"]["status"]["webhooks"]["state"]|"",check["result"]["status"]["print_stats"]["state"]|"");
+        if(preflight){
+          moon_ready=false;Serial.printf("[command] preflight failed http=%d parsed=%d\n",checked,(int)parsed);emit("error",preflight);continue;
         }
         String ps=check["result"]["status"]["print_stats"]["state"]|"unknown";
         moon_print_busy=ps=="printing"||ps=="paused"||ps=="unknown";
-        if(moon_estop_pending || (job["generation"]|0u)!=moon_generation.load() || millis()-(job["created"]|0u)>2000){emit("error","Command expired or superseded; not sent");continue;}
+        pending=deck_pending_error(job["created"]|0u,job["generation"]|0u,millis(),moon_generation.load(),moon_estop_pending);
+        if(pending){emit("error",pending);continue;}
+        moon_ready=true;moon_status_at=millis();moon_online=true;
         JsonDocument payload;deserializeJson(payload,job["body"].as<String>());
         const char *script=payload["script"]|"";
         const char *error=*script?deck_command_error(script,moon_print_busy):nullptr;

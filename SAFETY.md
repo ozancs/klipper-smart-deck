@@ -1,5 +1,9 @@
 # Command and stability review — dev11
 
+## dev22 status freshness correction
+
+A stale cached status no longer rejects a new tap before the worker can query the printer. Admission still requires an online, ready connection; dispatch always queries current Klipper readiness and a known print state. A successful preflight refreshes the cached timestamp. The two-second command lifetime, connection generation, emergency-stop cancellation, busy-command policy and no automatic retry remain unchanged. Status read failures, Klipper not-ready states and expired commands now have separate messages. Sixteen command-gate regression assertions cover successful Live Z, read failure, unknown state, expiry, reconnect, emergency stop and blocked homing during a print, in addition to the existing command-policy tests. Physical validation pending.
+
 ## dev21 Live Z correction
 
 Live Z is allowed during printing and paused prints using relative `SET_GCODE_OFFSET Z_ADJUST` steps no larger than 0.1 mm, with `MOVE=1`. The UI requests 5 mm/s. The shared enqueue/dispatch policy rejects absolute offsets, X/Y adjustments, duplicate or malformed parameters, non-finite values and larger steps during a print. Reset, save, homing and ordinary jogging remain blocked. Connection freshness, ready-state checks, command expiry and no-retry behavior remain in place.
