@@ -4,25 +4,25 @@
   "boards": [
     {
       "board": "JC8048W550",
-      "version": "3.0-moonraker-dev21",
-      "source_commit": "10ec8d4ebc76a8bb51578b02b5dbc1d79b8944b6",
-      "build_run": "Local Arduino ESP32 3.3.2 build; source: https://github.com/ozancs/klipper-smart-deck/commit/10ec8d4ebc76a8bb51578b02b5dbc1d79b8944b6",
-      "validation": "dev21 app-only USB boot, Wi-Fi and Moonraker verified. Live Z and direction checked in simulator; physical Live Z validation pending. Factory install and dev21 OTA path not physically retested. Printer motion and real printing untested.",
+      "version": "3.0-moonraker-dev22",
+      "source_commit": "08ad256981fa8e8b2c95f190fe59a37a1fff0be9",
+      "build_run": "Local Arduino ESP32 3.3.2 build; source: https://github.com/ozancs/klipper-smart-deck/commit/08ad256981fa8e8b2c95f190fe59a37a1fff0be9",
+      "validation": "dev22 compiled and command-gate regression tested. Physical validation pending; previous dev21 USB boot, Wi-Fi and Moonraker verified. Printer motion and real printing untested.",
       "parts": [
         {
           "path": "firmware/JC8048W550/KLIPPER_ESP32_SCREEN.ino.merged.bin",
-          "sha256": "14a48db08c235efdc7911098c3938c923dc1169d0c3c6428ef7ac81d52b200aa",
+          "sha256": "c502c8fd1e83c4fdaa65151669bf4b107e135fea9ab45465c426d3165f374a19",
           "bytes": 16777216,
           "offset": 0
         }
       ],
       "ota": {
         "board": "JC8048W550",
-        "version": "3.0-moonraker-dev21",
-        "build": 21,
-        "file": "ota-21.bin",
-        "bytes": 1789616,
-        "sha256": "fbf3b4a29830fc7240c9c12157c587e96863f1760b45069d7ab4fdd7df0fa706",
+        "version": "3.0-moonraker-dev22",
+        "build": 22,
+        "file": "ota-22.bin",
+        "bytes": 1789824,
+        "sha256": "db759fbdf68bada6d6e156c933bf41c9c088c8c73b9e3c5a775fcbcb33d0d9ba",
         "ota_supported": true
       }
     },

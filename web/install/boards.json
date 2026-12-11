@@ -3,7 +3,7 @@
     "id": "JC8048W550",
     "name": "Guition JC8048W550 \u00b7 5 inch \u00b7 16 MB",
     "build": true,
-    "status": "dev21 app-only USB boot, Wi-Fi and Moonraker verified. Live Z and direction checked in simulator; physical Live Z validation pending. Factory install and dev21 OTA path not physically retested. Printer motion and real printing untested."
+    "status": "dev22 compiled and command-gate regression tested. Physical validation pending; previous dev21 USB boot, Wi-Fi and Moonraker verified. Printer motion and real printing untested."
   },
   {
     "id": "ESP32-8048S070C",
